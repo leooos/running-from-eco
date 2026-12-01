@@ -70,11 +70,46 @@ function drawRin(s) {
   if (e.dash > 0 || e.atravessa > 0) {
     for (let i = 3; i >= 1; i--) { ctx.fillStyle = `rgba(255,200,80,${0.12 * (4 - i)})`; ctx.fillRect(x - i * 14, y, r.w, r.h); }
   }
+  // jato / faixa de água sob a Rin (Dash d'água)
+  if (e.prancha_dagua > 0) {
+    const wy = r.y;
+    const piscaAgua = e.prancha_dagua < 0.8 && Math.floor(s.t * 14) % 2 === 0;
+    ctx.save();
+    if (piscaAgua) ctx.globalAlpha = 0.55;
+    // faixa principal de água atrás e sob os pés
+    const grad = ctx.createLinearGradient(x - 78, wy, x + r.w + 22, wy);
+    grad.addColorStop(0, 'rgba(47,140,240,0)');
+    grad.addColorStop(0.35, 'rgba(47,140,240,0.85)');
+    grad.addColorStop(0.85, 'rgba(90,195,255,0.95)');
+    grad.addColorStop(1, 'rgba(215,245,255,0.95)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(x - 78, wy + 5);
+    for (let dx = -72; dx <= r.w + 18; dx += 12) {
+      const onda = Math.sin(s.t * 24 + dx * 0.14) * 2.5;
+      ctx.lineTo(x + dx, wy - 7 + onda);
+    }
+    ctx.quadraticCurveTo(x + r.w + 26, wy - 10, x + r.w + 18, wy + 5);
+    ctx.closePath();
+    ctx.fill();
+    // crista de espuma clara
+    ctx.strokeStyle = 'rgba(235,250,255,0.95)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x - 42, wy - 4);
+    for (let dx = -36; dx <= r.w + 16; dx += 10) {
+      const onda = Math.sin(s.t * 24 + dx * 0.14) * 2;
+      ctx.lineTo(x + dx, wy - 7 + onda);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
   const pisca = r.inv > 0 && Math.floor(s.t * 20) % 2 === 0;
   ctx.save();
   if (pisca) ctx.globalAlpha = 0.25;
   if (e.atravessa > 0) { ctx.shadowColor = '#ffb030'; ctx.shadowBlur = 18; }
   else if (e.furia > 0) { ctx.shadowColor = '#ff3020'; ctx.shadowBlur = 22; }
+  else if (e.prancha_dagua > 0) { ctx.shadowColor = '#2f8cf0'; ctx.shadowBlur = 14; }
   ctx.fillStyle = e.engasgado > 0 ? '#b8b0a0' : e.furia > 0 ? '#ffd6cc' : '#f2e6d0';
   ctx.fillRect(x, y, r.w, r.h);
   ctx.shadowBlur = 0;
@@ -116,7 +151,8 @@ function drawVisao(s) {
     else { ctx.moveTo(ix - 12, iy + 8); ctx.lineTo(ix + 12, iy + 8); ctx.lineTo(ix, iy - 10); }
     ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#fff';
-    ctx.fillText((o.fly ? 'abaixe ' : 'pule ') + Math.round(d / 50) + 'm', ix, iy + 26);
+    const acao = o.fly ? 'abaixe ' : o.tipo === 'buraco' ? 'buraco ' : o.tipo === 'espinhos' ? 'espinhos ' : 'pule ';
+    ctx.fillText(acao + Math.round(d / 50) + 'm', ix, iy + 26);
   }
   ctx.restore();
 }
@@ -137,6 +173,7 @@ function efeitoAtivo(s, id) {
   if (id === 'furia') return e.furia / BAL.furiaDur;
   if (id === 'raio') return e.autoDesvio / BAL.raioDur;
   if (id === 'visao') return e.revelar / BAL.visaoDur;
+  if (id === 'prancha_dagua') return e.prancha_dagua / BAL.prancha_daguaDur;
   return 0;
 }
 
@@ -169,8 +206,17 @@ function drawButtons(s) {
       ctx.arc(b.x, b.y, BR + 2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ativo); ctx.stroke();
     }
     ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
-    ctx.font = 'bold 12px sans-serif'; ctx.fillText(b.nome, b.x, b.y + 1);
-    ctx.font = '11px sans-serif'; ctx.fillText(b.custo + ' eco', b.x, b.y + 16);
+    if (b.nome.includes(' ')) {
+      const partes = b.nome.split(' ');
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText(partes[0], b.x, b.y - 10);
+      ctx.fillText(partes.slice(1).join(' '), b.x, b.y + 3);
+      ctx.font = '11px sans-serif';
+      ctx.fillText(b.custo + ' eco', b.x, b.y + 18);
+    } else {
+      ctx.font = 'bold 12px sans-serif'; ctx.fillText(b.nome, b.x, b.y + 1);
+      ctx.font = '11px sans-serif'; ctx.fillText(b.custo + ' eco', b.x, b.y + 16);
+    }
     ctx.restore();
   }
 }
@@ -188,7 +234,7 @@ function drawHUD(s) {
   }
   const ex = drawBar(320, 14, 220, s.eco, ECO_MAX, s.eco >= BAL.motorCusto ? '#6ff' : '#399', 'ECO');
   ctx.fillStyle = 'rgba(255,255,255,.8)';
-  for (const c of [BAL.motorCusto, BAL.visaoCusto, BAL.explosaoCusto, BAL.infinitoCusto, BAL.raioCusto, BAL.forteCusto, BAL.furiaCusto]) {
+  for (const c of [BAL.motorCusto, BAL.prancha_daguaCusto, BAL.visaoCusto, BAL.explosaoCusto, BAL.infinitoCusto, BAL.raioCusto, BAL.forteCusto, BAL.furiaCusto]) {
     ctx.fillRect(ex + 220 * c / ECO_MAX, 11, 2, 24);
   }
   // ícone "atravessa um" da Visão
@@ -213,6 +259,39 @@ function draw() {
     if (o.fly) {
       ctx.fillStyle = '#1b0f26'; ctx.fillRect(o.x, o.y, o.w, o.h);
       ctx.fillStyle = '#c4f'; ctx.fillRect(o.x + 6, o.y + 12, 6, 6);
+    } else if (o.tipo === 'buraco') {
+      const gp = ctx.createLinearGradient(0, GROUND, 0, H);
+      gp.addColorStop(0, '#180e24'); gp.addColorStop(1, '#08040d');
+      ctx.fillStyle = gp;
+      ctx.fillRect(o.x, GROUND, o.w, H - GROUND);
+      // bordas destacadas do fosso para leitura rápida
+      ctx.fillStyle = '#5a4236';
+      ctx.fillRect(o.x - 2, GROUND - 2, 5, 10);
+      ctx.fillRect(o.x + o.w - 3, GROUND - 2, 5, 10);
+      ctx.fillStyle = '#ff4d6d';
+      ctx.fillRect(o.x, GROUND - 1, o.w, 3);
+    } else if (o.tipo === 'espinhos') {
+      ctx.fillStyle = '#3b3240';
+      ctx.fillRect(o.x, GROUND - 5, o.w, 5);
+      const n = Math.max(3, Math.round(o.w / 13));
+      const sw = o.w / n;
+      for (let i = 0; i < n; i++) {
+        const sx = o.x + i * sw;
+        ctx.fillStyle = '#7e7388';
+        ctx.beginPath();
+        ctx.moveTo(sx + 1, GROUND - 4);
+        ctx.lineTo(sx + sw / 2, o.y);
+        ctx.lineTo(sx + sw - 1, GROUND - 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ff4d6d';
+        ctx.beginPath();
+        ctx.moveTo(sx + sw / 2 - 2.5, o.y + 6);
+        ctx.lineTo(sx + sw / 2, o.y);
+        ctx.lineTo(sx + sw / 2 + 2.5, o.y + 6);
+        ctx.closePath();
+        ctx.fill();
+      }
     } else {
       ctx.fillStyle = '#5a3a2a'; ctx.fillRect(o.x, o.y, o.w, o.h);
       ctx.fillStyle = '#8a5a3a'; ctx.fillRect(o.x, o.y, o.w, 6);
@@ -254,20 +333,27 @@ function draw() {
       const L = [
         ['Pular', 'Espaço / ↑ / toque à esquerda'], ['Abaixar', '↓ / toque à direita'],
         ['Explosão (35)', 'pule no ar, X ou botão'], ['Motor (15)', 'C/Z rápido = dash'],
-        ['Motor forte (60)', 'segure C/Z 0,5 s; engasga 4 s'], ['Pausa', 'P / Esc']
+        ['Motor forte (60)', 'segure C/Z 0,5 s; engasga 4 s'],
+        ["Dash d'água (25)", 'D/N: desliza sobre buracos/espinhos'],
+        ['Pausa', 'P / Esc']
       ];
       const R = [
         ['Infinito (40)', 'V/Q: escudo 4 s'], ['Fúria (80)', 'B/F: invencível 5 s, mundo x2'],
         ['', 'depois 1% de vida até 3 orbes ou 20 s'], ['Raio (45)', 'G/R: desvia sozinha por 4 s'],
         ['Visão (30)', 'H/T: revela por 6 s'], ['', 'e atravessa 1 obstáculo']
       ];
-      ctx.font = '15px sans-serif';
-      for (let i = 0; i < L.length; i++) {
-        const y = 168 + i * 30;
-        ctx.textAlign = 'right'; ctx.fillStyle = '#ffd27a'; ctx.fillText(L[i][0], 250, y);
-        ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.fillText(L[i][1], 262, y);
-        ctx.textAlign = 'right'; ctx.fillStyle = '#ffd27a'; ctx.fillText(R[i][0], 640, y);
-        ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.fillText(R[i][1], 652, y);
+      ctx.font = '14px sans-serif';
+      const rows = Math.max(L.length, R.length);
+      for (let i = 0; i < rows; i++) {
+        const y = 160 + i * 28;
+        if (L[i]) {
+          ctx.textAlign = 'right'; ctx.fillStyle = '#ffd27a'; ctx.fillText(L[i][0], 235, y);
+          ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.fillText(L[i][1], 247, y);
+        }
+        if (R[i]) {
+          ctx.textAlign = 'right'; ctx.fillStyle = '#ffd27a'; ctx.fillText(R[i][0], 640, y);
+          ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.fillText(R[i][1], 652, y);
+        }
       }
     } else {
       ctx.font = 'bold 34px sans-serif';

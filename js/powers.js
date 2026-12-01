@@ -18,7 +18,7 @@ var POWERS = {
       s.fx.push({ type: 'ring', x: cx, y: cy, r: 10, max: R, t: 0, life: 0.35 });
       for (const o of s.obs) {
         const ox = o.x + o.w / 2, oy = o.y + o.h / 2;
-        if (!o.dead && ox > r.x - 10 && Math.hypot(ox - cx, oy - cy) < R + o.w / 2) {
+        if (!o.dead && o.tipo !== 'buraco' && ox > r.x - 10 && Math.hypot(ox - cx, oy - cy) < R + o.w / 2) {
           o.dead = true; s.score += 50; burst(s, ox, oy, '255,150,40', 14);
         }
       }
@@ -76,6 +76,16 @@ var POWERS = {
     activate(s) {
       s.effects.revelar = BAL.visaoDur; s.atravessaUm = 1;
       texto(s, s.rin.x, s.rin.y - 80, 'VISÃO', '210,150,255');
+    }
+  },
+  // Dash d'água: desliza num jato de água por cima de buracos e espinhos
+  prancha_dagua: {
+    nome: "Dash d'água",
+    custo: BAL.prancha_daguaCusto,
+    canUse: s => livre(s) && s.effects.prancha_dagua <= 0 && s.eco >= BAL.prancha_daguaCusto,
+    activate(s) {
+      s.effects.prancha_dagua = BAL.prancha_daguaDur;
+      texto(s, s.rin.x, s.rin.y - 80, "DASH D'ÁGUA!", '110,210,255');
     }
   }
 };

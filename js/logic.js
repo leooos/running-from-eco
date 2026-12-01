@@ -13,7 +13,7 @@ function reset() {
     // efeitos temporários: tempo restante em segundos (0 = inativo)
     effects: {
       invencivel: 0, atravessa: 0, escudo: 0, engasgado: 0, velocidadeExtra: 0, dash: 0,
-      furia: 0, autoDesvio: 0, revelar: 0
+      furia: 0, autoDesvio: 0, revelar: 0, prancha_dagua: 0
     },
     extraMult: 1,           // multiplicador do Motor forte (velocidadeExtra)
     motorForteAtivo: false, // quando 'atravessa' terminar, engasga
@@ -54,8 +54,15 @@ function worldMult(s) {
 }
 
 function spawn(s) {
-  if (s.score > 150 && Math.random() < 0.3) {
+  const roll = Math.random();
+  if (s.score > 150 && roll < 0.28) {
     s.obs.push({ x: SPAWN_X, y: GROUND - 76, w: 44, h: 36, fly: true }); // voador: abaixe
+  } else if (roll >= 0.28 && roll < 0.46) {
+    const w = 56 + Math.random() * 28;
+    s.obs.push({ x: SPAWN_X, y: GROUND - 8, w, h: H - GROUND + 8, tipo: 'buraco' }); // buraco: pule ou Dash d'água
+  } else if (roll >= 0.46 && roll < 0.64) {
+    const w = 52 + Math.random() * 28;
+    s.obs.push({ x: SPAWN_X, y: GROUND - 22, w, h: 22, tipo: 'espinhos' }); // espinhos: pule ou Dash d'água
   } else {
     const h = 36 + Math.random() * 34, w = 26 + Math.random() * 26;
     s.obs.push({ x: SPAWN_X, y: GROUND - h, w, h });
@@ -74,7 +81,9 @@ function gameOver(s) {
 
 function dano(s, o) {
   const r = s.rin;
-  o.dead = true; burst(s, o.x + o.w / 2, o.y + o.h / 2, '200,80,255', 12);
+  if (o.tipo === 'buraco') o.passed = true;
+  else o.dead = true;
+  burst(s, o.x + o.w / 2, o.tipo === 'buraco' ? GROUND : o.y + o.h / 2, '200,80,255', 12);
   if (s.lockedHP) s.hp = 0; else s.hp -= BAL.dano;
   if (s.hp <= 0) { gameOver(s); return; }
   r.inv = BAL.invulDano;
@@ -176,6 +185,9 @@ function update(dt) {
   if (e.engasgado > 0 && Math.random() < dt * 25) {
     s.fx.push({ type: 'smoke', x: r.x + r.dashOff, y: r.y - r.h + 10, vx: -80 - Math.random() * 60, vy: -30 - Math.random() * 40, t: 0, life: .8 });
   }
+  if (e.prancha_dagua > 0 && Math.random() < dt * 22) {
+    s.fx.push({ type: 'p', x: r.x + r.dashOff - 4, y: r.y - 2, vx: -160 - Math.random() * 140, vy: -60 - Math.random() * 110, t: 0, life: .38, cor: '140,220,255' });
+  }
   // spawn
   s.next -= dist;
   if (s.next <= 0) spawn(s);
@@ -187,9 +199,24 @@ function update(dt) {
     if (!o.ghost && overlap(rx, ry, r.w, r.h, o.x, o.y, o.w, o.h, -4)) {
       o.touched = true;
       const cx = o.x + o.w / 2, cy = o.y + o.h / 2;
-      if (e.atravessa > 0 || e.dash > 0) { o.dead = true; s.score += 20; burst(s, cx, cy, '255,210,80', 12); }
-      else if (e.invencivel > 0) { o.dead = true; s.score += 20; burst(s, cx, cy, '255,70,50', 14); }
-      else if (e.escudo > 0) { o.dead = true; burst(s, cx, cy, '120,230,255', 12); texto(s, rx, ry - 20, 'ESCUDO', '120,230,255'); }
+      const ehTerreno = o.tipo === 'buraco' || o.tipo === 'espinhos';
+      if (e.prancha_dagua > 0 && ehTerreno) {
+        if (!o.surfed) {
+          o.surfed = true;
+          burst(s, rx + r.w / 2, GROUND, '110,210,255', 10);
+          texto(s, rx, ry - 20, 'DESLIZOU!', '110,210,255');
+        }
+      }
+      else if (e.atravessa > 0 || e.dash > 0) {
+        if (o.tipo !== 'buraco') { o.dead = true; s.score += 20; burst(s, cx, cy, '255,210,80', 12); }
+      }
+      else if (e.invencivel > 0) {
+        if (o.tipo !== 'buraco') { o.dead = true; s.score += 20; burst(s, cx, cy, '255,70,50', 14); }
+      }
+      else if (e.escudo > 0) {
+        if (o.tipo === 'buraco') { o.ghost = true; texto(s, rx, ry - 20, 'ESCUDO', '120,230,255'); }
+        else { o.dead = true; burst(s, cx, cy, '120,230,255', 12); texto(s, rx, ry - 20, 'ESCUDO', '120,230,255'); }
+      }
       else if (r.inv > 0 || e.autoDesvio > 0) { /* passa sem dano */ }
       else if (s.atravessaUm > 0) { s.atravessaUm--; o.ghost = true; texto(s, rx, ry - 20, 'ATRAVESSOU', '210,150,255'); }
       else { dano(s, o); if (s.mode !== 'play') break; }
