@@ -100,6 +100,7 @@ function usePower(id) {
   s.eco -= p.custo;
   p.activate(s);
   if (typeof audio !== 'undefined') audio.playSfx(id);
+  if (typeof onPowerUsedColosso === 'function') onPowerUsedColosso(s, id);
   return true;
 }
 

@@ -1,4 +1,4 @@
-const C = 'rin-v8';
+const C = 'rin-v9';
 const A = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const A = [
   './icon.svg',
   './js/config.js',
   './js/audio.js',
+  './js/colossos.js',
   './js/powers.js',
   './js/input.js',
   './js/logic.js',

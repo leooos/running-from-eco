@@ -25,5 +25,13 @@ const BAL = {
   destravaOrbes: 3, destravaTempo: 20, destravaVida: 35, // saída do 1%
   passo_relampagoCusto: 45, passo_relampagoDur: 4, passo_relampagoAntecipa: 0.13, passo_relampagoAbaixa: 0.3,
   vigilia_ferroCusto: 30, vigilia_ferroDur: 6,
-  prancha_daguaCusto: 25, prancha_daguaDur: 3.5
+  prancha_daguaCusto: 25, prancha_daguaDur: 3.5,
+  // Colossos da Maré Sombria
+  colossoDistIni: 800, colossoDistPasso: 1200,
+  colossoAvisoDur: 2.2, colossoEntradaVel: 360, colossoSaidaVel: 340,
+  colossoHp: 2, colossoInvulHit: 0.35,
+  colossoTelegrafia: 1.0, colossoIntervaloAtk: 2.2,
+  colossoJanelaRosa: 3.0, colossoOrbIntervalo: 2.2,
+  colossoTimeout: 20, colossoDano: 34,
+  colossoRecompensaPontos: 300, colossoRecompensaEco: 40, colossoRecompensaOrbes: 3
 };
