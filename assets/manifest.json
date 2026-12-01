@@ -1,0 +1,1597 @@
+{
+ "jogo": "Rin, a Mensageira",
+ "versao_arte": "1.0-proposta",
+ "resolucao_logica": [
+  960,
+  400
+ ],
+ "chao_y": 340,
+ "escala": "1 pixel de arte = 1 pixel lógico; ampliar só por inteiros e com imageSmoothingEnabled=false",
+ "layout": "cada PNG é uma faixa horizontal: quadro i em x = i * largura_do_quadro, y = 0",
+ "pivo": "ponto do quadro que fica na posição do objeto (x, y). Ex.: Rin desenhada em (x - 16, y - 48) com y = chão",
+ "colisao": "[x, y, largura, altura] em coordenadas do quadro; sugestão, menor que o desenho",
+ "status": "proposta aguardando aprovação do Leonardo",
+ "arquivos": [
+  {
+   "arquivo": "assets/rin/rin_correr.png",
+   "quadro": [
+    32,
+    48
+   ],
+   "quadros": 8,
+   "fps": 12,
+   "loop": true,
+   "folha": [
+    256,
+    48
+   ],
+   "pivo": [
+    16,
+    48
+   ],
+   "uso": "ciclo de corrida; subir para 18 fps em velocidade alta",
+   "colisao": [
+    11,
+    8,
+    14,
+    38
+   ]
+  },
+  {
+   "arquivo": "assets/rin/rin_parada.png",
+   "quadro": [
+    32,
+    48
+   ],
+   "quadros": 4,
+   "fps": 4,
+   "loop": true,
+   "folha": [
+    128,
+    48
+   ],
+   "pivo": [
+    16,
+    48
+   ],
+   "uso": "tela inicial, respira",
+   "colisao": [
+    11,
+    8,
+    14,
+    38
+   ]
+  },
+  {
+   "arquivo": "assets/rin/rin_pular.png",
+   "quadro": [
+    32,
+    48
+   ],
+   "quadros": 3,
+   "fps": 0,
+   "loop": false,
+   "folha": [
+    96,
+    48
+   ],
+   "pivo": [
+    16,
+    48
+   ],
+   "uso": "quadros fixos: 0 subida (vy<-200), 1 ápice (|vy|<=200), 2 queda (vy>200)",
+   "fps_obs": "fps 0 = quadro fixo ou escolhido pelo estado do jogo",
+   "colisao": [
+    11,
+    6,
+    14,
+    36
+   ]
+  },
+  {
+   "arquivo": "assets/rin/rin_aterrissar.png",
+   "quadro": [
+    32,
+    48
+   ],
+   "quadros": 2,
+   "fps": 15,
+   "loop": false,
+   "folha": [
+    64,
+    48
+   ],
+   "pivo": [
+    16,
+    48
+   ],
+   "uso": "toca uma vez ao pousar",
+   "colisao": [
+    11,
+    10,
+    14,
+    36
+   ]
+  },
+  {
+   "arquivo": "assets/rin/rin_abaixar.png",
+   "quadro": [
+    32,
+    48
+   ],
+   "quadros": 4,
+   "fps": 10,
+   "loop": false,
+   "folha": [
+    128,
+    48
+   ],
+   "pivo": [
+    16,
+    48
+   ],
+   "uso": "quadros 0-1 entrada (uma vez), 2-3 em ciclo enquanto abaixada",
+   "colisao": [
+    8,
+    27,
+    20,
+    20
+   ]
+  },
+  {
+   "arquivo": "assets/rin/rin_dano.png",
+   "quadro": [
+    32,
+    48
+   ],
+   "quadros": 3,
+   "fps": 12,
+   "loop": false,
+   "folha": [
+    96,
+    48
+   ],
+   "pivo": [
+    16,
+    48
+   ],
+   "uso": "quadro 0 branco por 80 ms, depois 1 e 2",
+   "colisao": [
+    11,
+    8,
+    14,
+    38
+   ]
+  },
+  {
+   "arquivo": "assets/rin/rin_gameover.png",
+   "quadro": [
+    32,
+    48
+   ],
+   "quadros": 6,
+   "fps": 8,
+   "loop": false,
+   "folha": [
+    192,
+    48
+   ],
+   "pivo": [
+    16,
+    48
+   ],
+   "uso": "pega pela Maré; termina em quadro vazio"
+  },
+  {
+   "arquivo": "assets/rin/rin_poder.png",
+   "quadro": [
+    32,
+    48
+   ],
+   "quadros": 2,
+   "fps": 10,
+   "loop": false,
+   "folha": [
+    64,
+    48
+   ],
+   "pivo": [
+    16,
+    48
+   ],
+   "uso": "pose de 100 ms ao ativar um poder, por cima da corrida",
+   "colisao": [
+    11,
+    8,
+    14,
+    38
+   ]
+  },
+  {
+   "arquivo": "assets/obstaculos/obstaculo_muralha.png",
+   "quadro": [
+    40,
+    40
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "loop": false,
+   "folha": [
+    40,
+    40
+   ],
+   "pivo": [
+    20,
+    40
+   ],
+   "uso": "pular",
+   "fps_obs": "fps 0 = quadro fixo ou escolhido pelo estado do jogo",
+   "colisao": [
+    4,
+    6,
+    32,
+    34
+   ]
+  },
+  {
+   "arquivo": "assets/obstaculos/obstaculo_muralha_quebra.png",
+   "quadro": [
+    64,
+    56
+   ],
+   "quadros": 4,
+   "fps": 20,
+   "loop": false,
+   "folha": [
+    256,
+    56
+   ],
+   "pivo": [
+    32,
+    56
+   ],
+   "uso": "ao ser destruida por Explosão"
+  },
+  {
+   "arquivo": "assets/obstaculos/obstaculo_carroca.png",
+   "quadro": [
+    64,
+    36
+   ],
+   "quadros": 2,
+   "fps": 6,
+   "loop": true,
+   "folha": [
+    128,
+    36
+   ],
+   "pivo": [
+    32,
+    36
+   ],
+   "uso": "pular (pulo longo)",
+   "colisao": [
+    4,
+    8,
+    58,
+    28
+   ]
+  },
+  {
+   "arquivo": "assets/obstaculos/obstaculo_estacas.png",
+   "quadro": [
+    48,
+    20
+   ],
+   "quadros": 2,
+   "fps": 2,
+   "loop": true,
+   "folha": [
+    96,
+    20
+   ],
+   "pivo": [
+    24,
+    20
+   ],
+   "uso": "pular ou Dash d'água",
+   "colisao": [
+    3,
+    6,
+    42,
+    14
+   ]
+  },
+  {
+   "arquivo": "assets/obstaculos/obstaculo_fosso.png",
+   "quadro": [
+    64,
+    66
+   ],
+   "quadros": 2,
+   "fps": 4,
+   "loop": true,
+   "folha": [
+    128,
+    66
+   ],
+   "pivo": [
+    32,
+    6
+   ],
+   "uso": "pular ou Dash d'água",
+   "colisao": [
+    12,
+    6,
+    40,
+    60
+   ]
+  },
+  {
+   "arquivo": "assets/obstaculos/obstaculo_viga.png",
+   "quadro": [
+    72,
+    72
+   ],
+   "quadros": 3,
+   "fps": 6,
+   "loop": true,
+   "folha": [
+    216,
+    72
+   ],
+   "pivo": [
+    36,
+    72
+   ],
+   "uso": "abaixar",
+   "colisao": [
+    0,
+    26,
+    62,
+    10
+   ]
+  },
+  {
+   "arquivo": "assets/obstaculos/obstaculo_mariposa.png",
+   "quadro": [
+    32,
+    24
+   ],
+   "quadros": 4,
+   "fps": 10,
+   "loop": true,
+   "folha": [
+    128,
+    24
+   ],
+   "pivo": [
+    16,
+    12
+   ],
+   "uso": "abaixar",
+   "colisao": [
+    6,
+    6,
+    20,
+    12
+   ]
+  },
+  {
+   "arquivo": "assets/obstaculos/obstaculo_lesma.png",
+   "quadro": [
+    32,
+    16
+   ],
+   "quadros": 4,
+   "fps": 8,
+   "loop": true,
+   "folha": [
+    128,
+    16
+   ],
+   "pivo": [
+    16,
+    16
+   ],
+   "uso": "pular",
+   "colisao": [
+    3,
+    6,
+    26,
+    10
+   ]
+  },
+  {
+   "arquivo": "assets/obstaculos/obstaculo_sapo.png",
+   "quadro": [
+    32,
+    32
+   ],
+   "quadros": 6,
+   "fps": 10,
+   "loop": false,
+   "folha": [
+    192,
+    32
+   ],
+   "pivo": [
+    16,
+    32
+   ],
+   "uso": "pular no tempo certo",
+   "colisao": [
+    7,
+    14,
+    18,
+    16
+   ]
+  },
+  {
+   "arquivo": "assets/orbes/orbe_eco.png",
+   "quadro": [
+    20,
+    20
+   ],
+   "quadros": 6,
+   "fps": 10,
+   "loop": true,
+   "folha": [
+    120,
+    20
+   ],
+   "pivo": [
+    10,
+    10
+   ],
+   "uso": "coletável",
+   "colisao": [
+    2,
+    2,
+    16,
+    16
+   ]
+  },
+  {
+   "arquivo": "assets/orbes/orbe_eco_coleta.png",
+   "quadro": [
+    32,
+    32
+   ],
+   "quadros": 4,
+   "fps": 20,
+   "loop": false,
+   "folha": [
+    128,
+    32
+   ],
+   "pivo": [
+    16,
+    16
+   ],
+   "uso": "efeito ao coletar, uma vez"
+  },
+  {
+   "arquivo": "assets/cenario/cenario_ceu.png",
+   "quadro": [
+    960,
+    400
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "loop": false,
+   "folha": [
+    960,
+    400
+   ],
+   "pivo": [
+    0,
+    400
+   ],
+   "uso": "fundo fixo",
+   "fps_obs": "fps 0 = quadro fixo ou escolhido pelo estado do jogo",
+   "parallax": 0.0,
+   "repete_x": false
+  },
+  {
+   "arquivo": "assets/cenario/cenario_nuvens.png",
+   "quadro": [
+    960,
+    180
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "loop": false,
+   "folha": [
+    960,
+    180
+   ],
+   "pivo": [
+    0,
+    180
+   ],
+   "uso": "topo em y=20",
+   "fps_obs": "fps 0 = quadro fixo ou escolhido pelo estado do jogo",
+   "parallax": 0.05,
+   "repete_x": true
+  },
+  {
+   "arquivo": "assets/cenario/cenario_muralhas_longe.png",
+   "quadro": [
+    960,
+    200
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "loop": false,
+   "folha": [
+    960,
+    200
+   ],
+   "pivo": [
+    0,
+    200
+   ],
+   "uso": "base em y=340",
+   "fps_obs": "fps 0 = quadro fixo ou escolhido pelo estado do jogo",
+   "parallax": 0.15,
+   "repete_x": true
+  },
+  {
+   "arquivo": "assets/cenario/cenario_muralhas_perto.png",
+   "quadro": [
+    960,
+    240
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "loop": false,
+   "folha": [
+    960,
+    240
+   ],
+   "pivo": [
+    0,
+    240
+   ],
+   "uso": "base em y=340",
+   "fps_obs": "fps 0 = quadro fixo ou escolhido pelo estado do jogo",
+   "parallax": 0.35,
+   "repete_x": true
+  },
+  {
+   "arquivo": "assets/cenario/cenario_chao.png",
+   "quadro": [
+    64,
+    60
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "loop": false,
+   "folha": [
+    64,
+    60
+   ],
+   "pivo": [
+    0,
+    0
+   ],
+   "uso": "tile 64x60, topo em y=340",
+   "fps_obs": "fps 0 = quadro fixo ou escolhido pelo estado do jogo",
+   "parallax": 1.0,
+   "repete_x": true
+  },
+  {
+   "arquivo": "assets/cenario/cenario_mare.png",
+   "quadro": [
+    256,
+    400
+   ],
+   "quadros": 4,
+   "fps": 6,
+   "loop": true,
+   "folha": [
+    1024,
+    400
+   ],
+   "pivo": [
+    0,
+    400
+   ],
+   "uso": "presa a borda esquerda, x controlado pelo jogo",
+   "parallax": null,
+   "repete_x": false
+  },
+  {
+   "arquivo": "assets/colossos/colosso_1_emparedado_parado.png",
+   "quadro": [
+    192,
+    160
+   ],
+   "quadros": 4,
+   "fps": 6,
+   "loop": true,
+   "folha": [
+    768,
+    160
+   ],
+   "pivo": [
+    96,
+    160
+   ],
+   "uso": "ciclo; ponto fraco pulsa; cai com Explosão",
+   "ponto_fraco": [
+    [
+     87,
+     99,
+     19,
+     19
+    ]
+   ],
+   "poder": "Explosão"
+  },
+  {
+   "arquivo": "assets/colossos/colosso_1_emparedado_aviso.png",
+   "quadro": [
+    192,
+    160
+   ],
+   "quadros": 3,
+   "fps": 6,
+   "loop": false,
+   "folha": [
+    576,
+    160
+   ],
+   "pivo": [
+    96,
+    160
+   ],
+   "uso": "telegrafia do ataque (0,4 a 0,8 s): tocar uma vez e segurar o último quadro; cai com Explosão",
+   "ponto_fraco": [
+    [
+     87,
+     99,
+     19,
+     19
+    ]
+   ],
+   "poder": "Explosão"
+  },
+  {
+   "arquivo": "assets/colossos/colosso_1_emparedado_dano.png",
+   "quadro": [
+    192,
+    160
+   ],
+   "quadros": 2,
+   "fps": 12,
+   "loop": false,
+   "folha": [
+    384,
+    160
+   ],
+   "pivo": [
+    96,
+    160
+   ],
+   "uso": "quadro 0 branco (1 quadro), quadro 1 recuo com rachadura; cai com Explosão",
+   "ponto_fraco": [
+    [
+     87,
+     99,
+     19,
+     19
+    ]
+   ],
+   "poder": "Explosão"
+  },
+  {
+   "arquivo": "assets/colossos/colosso_2_arrastao_parado.png",
+   "quadro": [
+    384,
+    80
+   ],
+   "quadros": 4,
+   "fps": 6,
+   "loop": true,
+   "folha": [
+    1536,
+    80
+   ],
+   "pivo": [
+    192,
+    80
+   ],
+   "uso": "ciclo; ponto fraco pulsa; cai com Motor",
+   "ponto_fraco": [
+    [
+     364,
+     16,
+     13,
+     17
+    ]
+   ],
+   "poder": "Motor"
+  },
+  {
+   "arquivo": "assets/colossos/colosso_2_arrastao_aviso.png",
+   "quadro": [
+    384,
+    80
+   ],
+   "quadros": 3,
+   "fps": 6,
+   "loop": false,
+   "folha": [
+    1152,
+    80
+   ],
+   "pivo": [
+    192,
+    80
+   ],
+   "uso": "telegrafia do ataque (0,4 a 0,8 s): tocar uma vez e segurar o último quadro; cai com Motor",
+   "ponto_fraco": [
+    [
+     364,
+     16,
+     13,
+     17
+    ]
+   ],
+   "poder": "Motor"
+  },
+  {
+   "arquivo": "assets/colossos/colosso_2_arrastao_dano.png",
+   "quadro": [
+    384,
+    80
+   ],
+   "quadros": 2,
+   "fps": 12,
+   "loop": false,
+   "folha": [
+    768,
+    80
+   ],
+   "pivo": [
+    192,
+    80
+   ],
+   "uso": "quadro 0 branco (1 quadro), quadro 1 recuo com rachadura; cai com Motor",
+   "ponto_fraco": [
+    [
+     364,
+     16,
+     13,
+     17
+    ]
+   ],
+   "poder": "Motor"
+  },
+  {
+   "arquivo": "assets/colossos/colosso_3_rasga_chao_parado.png",
+   "quadro": [
+    192,
+    112
+   ],
+   "quadros": 4,
+   "fps": 6,
+   "loop": true,
+   "folha": [
+    768,
+    112
+   ],
+   "pivo": [
+    96,
+    112
+   ],
+   "uso": "ciclo; ponto fraco pulsa; cai com Dash d'água",
+   "ponto_fraco": [
+    [
+     55,
+     66,
+     19,
+     18
+    ]
+   ],
+   "poder": "Dash d'água"
+  },
+  {
+   "arquivo": "assets/colossos/colosso_3_rasga_chao_aviso.png",
+   "quadro": [
+    192,
+    112
+   ],
+   "quadros": 3,
+   "fps": 6,
+   "loop": false,
+   "folha": [
+    576,
+    112
+   ],
+   "pivo": [
+    96,
+    112
+   ],
+   "uso": "telegrafia do ataque (0,4 a 0,8 s): tocar uma vez e segurar o último quadro; cai com Dash d'água",
+   "ponto_fraco": [
+    [
+     55,
+     66,
+     19,
+     18
+    ]
+   ],
+   "poder": "Dash d'água"
+  },
+  {
+   "arquivo": "assets/colossos/colosso_3_rasga_chao_dano.png",
+   "quadro": [
+    192,
+    112
+   ],
+   "quadros": 2,
+   "fps": 12,
+   "loop": false,
+   "folha": [
+    384,
+    112
+   ],
+   "pivo": [
+    96,
+    112
+   ],
+   "uso": "quadro 0 branco (1 quadro), quadro 1 recuo com rachadura; cai com Dash d'água",
+   "ponto_fraco": [
+    [
+     55,
+     66,
+     19,
+     18
+    ]
+   ],
+   "poder": "Dash d'água"
+  },
+  {
+   "arquivo": "assets/colossos/colosso_4_espectro_velado_parado.png",
+   "quadro": [
+    112,
+    192
+   ],
+   "quadros": 4,
+   "fps": 6,
+   "loop": true,
+   "folha": [
+    448,
+    192
+   ],
+   "pivo": [
+    56,
+    192
+   ],
+   "uso": "ciclo; ponto fraco pulsa; cai com Visão",
+   "ponto_fraco": [
+    [
+     47,
+     17,
+     19,
+     25
+    ]
+   ],
+   "poder": "Visão"
+  },
+  {
+   "arquivo": "assets/colossos/colosso_4_espectro_velado_aviso.png",
+   "quadro": [
+    112,
+    192
+   ],
+   "quadros": 3,
+   "fps": 6,
+   "loop": false,
+   "folha": [
+    336,
+    192
+   ],
+   "pivo": [
+    56,
+    192
+   ],
+   "uso": "telegrafia do ataque (0,4 a 0,8 s): tocar uma vez e segurar o último quadro; cai com Visão",
+   "ponto_fraco": [
+    [
+     47,
+     17,
+     19,
+     25
+    ]
+   ],
+   "poder": "Visão"
+  },
+  {
+   "arquivo": "assets/colossos/colosso_4_espectro_velado_dano.png",
+   "quadro": [
+    112,
+    192
+   ],
+   "quadros": 2,
+   "fps": 12,
+   "loop": false,
+   "folha": [
+    224,
+    192
+   ],
+   "pivo": [
+    56,
+    192
+   ],
+   "uso": "quadro 0 branco (1 quadro), quadro 1 recuo com rachadura; cai com Visão",
+   "ponto_fraco": [
+    [
+     47,
+     17,
+     19,
+     25
+    ]
+   ],
+   "poder": "Visão"
+  },
+  {
+   "arquivo": "assets/colossos/colosso_5_tecela_de_agulhas_parado.png",
+   "quadro": [
+    224,
+    160
+   ],
+   "quadros": 4,
+   "fps": 6,
+   "loop": true,
+   "folha": [
+    896,
+    160
+   ],
+   "pivo": [
+    112,
+    160
+   ],
+   "uso": "ciclo; ponto fraco pulsa; cai com Raio",
+   "ponto_fraco": [
+    [
+     103,
+     71,
+     19,
+     21
+    ]
+   ],
+   "poder": "Raio"
+  },
+  {
+   "arquivo": "assets/colossos/colosso_5_tecela_de_agulhas_aviso.png",
+   "quadro": [
+    224,
+    160
+   ],
+   "quadros": 3,
+   "fps": 6,
+   "loop": false,
+   "folha": [
+    672,
+    160
+   ],
+   "pivo": [
+    112,
+    160
+   ],
+   "uso": "telegrafia do ataque (0,4 a 0,8 s): tocar uma vez e segurar o último quadro; cai com Raio",
+   "ponto_fraco": [
+    [
+     103,
+     71,
+     19,
+     21
+    ]
+   ],
+   "poder": "Raio"
+  },
+  {
+   "arquivo": "assets/colossos/colosso_5_tecela_de_agulhas_dano.png",
+   "quadro": [
+    224,
+    160
+   ],
+   "quadros": 2,
+   "fps": 12,
+   "loop": false,
+   "folha": [
+    448,
+    160
+   ],
+   "pivo": [
+    112,
+    160
+   ],
+   "uso": "quadro 0 branco (1 quadro), quadro 1 recuo com rachadura; cai com Raio",
+   "ponto_fraco": [
+    [
+     103,
+     71,
+     19,
+     21
+    ]
+   ],
+   "poder": "Raio"
+  },
+  {
+   "arquivo": "assets/colossos/colosso_6_acorrentado_parado.png",
+   "quadro": [
+    256,
+    192
+   ],
+   "quadros": 4,
+   "fps": 6,
+   "loop": true,
+   "folha": [
+    1024,
+    192
+   ],
+   "pivo": [
+    128,
+    192
+   ],
+   "uso": "ciclo; ponto fraco pulsa; cai com Fúria",
+   "ponto_fraco": [
+    [
+     66,
+     88,
+     15,
+     18
+    ],
+    [
+     96,
+     72,
+     15,
+     18
+    ],
+    [
+     146,
+     74,
+     15,
+     18
+    ],
+    [
+     178,
+     90,
+     15,
+     18
+    ],
+    [
+     56,
+     132,
+     15,
+     18
+    ],
+    [
+     106,
+     116,
+     15,
+     18
+    ],
+    [
+     146,
+     122,
+     15,
+     18
+    ],
+    [
+     192,
+     134,
+     15,
+     18
+    ]
+   ],
+   "poder": "Fúria"
+  },
+  {
+   "arquivo": "assets/colossos/colosso_6_acorrentado_aviso.png",
+   "quadro": [
+    256,
+    192
+   ],
+   "quadros": 3,
+   "fps": 6,
+   "loop": false,
+   "folha": [
+    768,
+    192
+   ],
+   "pivo": [
+    128,
+    192
+   ],
+   "uso": "telegrafia do ataque (0,4 a 0,8 s): tocar uma vez e segurar o último quadro; cai com Fúria",
+   "ponto_fraco": [
+    [
+     66,
+     88,
+     15,
+     18
+    ],
+    [
+     96,
+     72,
+     15,
+     18
+    ],
+    [
+     146,
+     74,
+     15,
+     18
+    ],
+    [
+     178,
+     90,
+     15,
+     18
+    ],
+    [
+     56,
+     132,
+     15,
+     18
+    ],
+    [
+     106,
+     116,
+     15,
+     18
+    ],
+    [
+     146,
+     122,
+     15,
+     18
+    ],
+    [
+     192,
+     134,
+     15,
+     18
+    ]
+   ],
+   "poder": "Fúria"
+  },
+  {
+   "arquivo": "assets/colossos/colosso_6_acorrentado_dano.png",
+   "quadro": [
+    256,
+    192
+   ],
+   "quadros": 2,
+   "fps": 12,
+   "loop": false,
+   "folha": [
+    512,
+    192
+   ],
+   "pivo": [
+    128,
+    192
+   ],
+   "uso": "quadro 0 branco (1 quadro), quadro 1 recuo com rachadura; cai com Fúria",
+   "ponto_fraco": [
+    [
+     66,
+     88,
+     15,
+     18
+    ],
+    [
+     96,
+     72,
+     15,
+     18
+    ],
+    [
+     146,
+     74,
+     15,
+     18
+    ],
+    [
+     178,
+     90,
+     15,
+     18
+    ],
+    [
+     56,
+     132,
+     15,
+     18
+    ],
+    [
+     106,
+     116,
+     15,
+     18
+    ],
+    [
+     146,
+     122,
+     15,
+     18
+    ],
+    [
+     192,
+     134,
+     15,
+     18
+    ]
+   ],
+   "poder": "Fúria"
+  },
+  {
+   "arquivo": "assets/colossos/colosso_7_arremessador_parado.png",
+   "quadro": [
+    256,
+    192
+   ],
+   "quadros": 4,
+   "fps": 6,
+   "loop": true,
+   "folha": [
+    1024,
+    192
+   ],
+   "pivo": [
+    128,
+    192
+   ],
+   "uso": "ciclo; ponto fraco pulsa; cai com Infinito",
+   "ponto_fraco": [
+    [
+     124,
+     118,
+     37,
+     29
+    ]
+   ],
+   "poder": "Infinito"
+  },
+  {
+   "arquivo": "assets/colossos/colosso_7_arremessador_aviso.png",
+   "quadro": [
+    256,
+    192
+   ],
+   "quadros": 3,
+   "fps": 6,
+   "loop": false,
+   "folha": [
+    768,
+    192
+   ],
+   "pivo": [
+    128,
+    192
+   ],
+   "uso": "telegrafia do ataque (0,4 a 0,8 s): tocar uma vez e segurar o último quadro; cai com Infinito",
+   "ponto_fraco": [
+    [
+     124,
+     118,
+     37,
+     29
+    ]
+   ],
+   "poder": "Infinito"
+  },
+  {
+   "arquivo": "assets/colossos/colosso_7_arremessador_dano.png",
+   "quadro": [
+    256,
+    192
+   ],
+   "quadros": 2,
+   "fps": 12,
+   "loop": false,
+   "folha": [
+    512,
+    192
+   ],
+   "pivo": [
+    128,
+    192
+   ],
+   "uso": "quadro 0 branco (1 quadro), quadro 1 recuo com rachadura; cai com Infinito",
+   "ponto_fraco": [
+    [
+     124,
+     118,
+     37,
+     29
+    ]
+   ],
+   "poder": "Infinito"
+  },
+  {
+   "arquivo": "assets/colossos/colosso_6_acorrentado_cadeados.png",
+   "quadro": [
+    256,
+    192
+   ],
+   "quadros": 9,
+   "fps": 0,
+   "loop": false,
+   "folha": [
+    2304,
+    192
+   ],
+   "pivo": [
+    128,
+    192
+   ],
+   "uso": "quadro N = N cadeados quebrados (0 a 8); usar como estado, não como animacao",
+   "fps_obs": "fps 0 = quadro fixo ou escolhido pelo estado do jogo",
+   "ponto_fraco": [
+    [
+     66,
+     88,
+     15,
+     18
+    ],
+    [
+     96,
+     72,
+     15,
+     18
+    ],
+    [
+     146,
+     74,
+     15,
+     18
+    ],
+    [
+     178,
+     90,
+     15,
+     18
+    ],
+    [
+     56,
+     132,
+     15,
+     18
+    ],
+    [
+     106,
+     116,
+     15,
+     18
+    ],
+    [
+     146,
+     122,
+     15,
+     18
+    ],
+    [
+     192,
+     134,
+     15,
+     18
+    ]
+   ],
+   "poder": "Fúria"
+  },
+  {
+   "arquivo": "assets/colossos/colosso_7_arremessador_pedra.png",
+   "quadro": [
+    24,
+    24
+   ],
+   "quadros": 4,
+   "fps": 12,
+   "loop": true,
+   "folha": [
+    96,
+    24
+   ],
+   "pivo": [
+    12,
+    12
+   ],
+   "uso": "pedregulho (escombro de Aureana) arremessado; gira em voo",
+   "colisao": [
+    4,
+    4,
+    16,
+    16
+   ],
+   "poder": "Infinito"
+  },
+  {
+   "arquivo": "assets/ui/poderes/poder_explosao.png",
+   "quadro": [
+    64,
+    64
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "loop": false,
+   "folha": [
+    64,
+    64
+   ],
+   "pivo": [
+    32,
+    32
+   ],
+   "uso": "botão de toque do poder (64x64, desenhar em escala inteira)",
+   "fps_obs": "fps 0 = quadro fixo ou escolhido pelo estado do jogo"
+  },
+  {
+   "arquivo": "assets/ui/poderes/poder_motor.png",
+   "quadro": [
+    64,
+    64
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "loop": false,
+   "folha": [
+    64,
+    64
+   ],
+   "pivo": [
+    32,
+    32
+   ],
+   "uso": "botão de toque do poder (64x64, desenhar em escala inteira)",
+   "fps_obs": "fps 0 = quadro fixo ou escolhido pelo estado do jogo"
+  },
+  {
+   "arquivo": "assets/ui/poderes/poder_dash_agua.png",
+   "quadro": [
+    64,
+    64
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "loop": false,
+   "folha": [
+    64,
+    64
+   ],
+   "pivo": [
+    32,
+    32
+   ],
+   "uso": "botão de toque do poder (64x64, desenhar em escala inteira)",
+   "fps_obs": "fps 0 = quadro fixo ou escolhido pelo estado do jogo"
+  },
+  {
+   "arquivo": "assets/ui/poderes/poder_furia.png",
+   "quadro": [
+    64,
+    64
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "loop": false,
+   "folha": [
+    64,
+    64
+   ],
+   "pivo": [
+    32,
+    32
+   ],
+   "uso": "botão de toque do poder (64x64, desenhar em escala inteira)",
+   "fps_obs": "fps 0 = quadro fixo ou escolhido pelo estado do jogo"
+  },
+  {
+   "arquivo": "assets/ui/poderes/poder_raio.png",
+   "quadro": [
+    64,
+    64
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "loop": false,
+   "folha": [
+    64,
+    64
+   ],
+   "pivo": [
+    32,
+    32
+   ],
+   "uso": "botão de toque do poder (64x64, desenhar em escala inteira)",
+   "fps_obs": "fps 0 = quadro fixo ou escolhido pelo estado do jogo"
+  },
+  {
+   "arquivo": "assets/ui/poderes/poder_visao.png",
+   "quadro": [
+    64,
+    64
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "loop": false,
+   "folha": [
+    64,
+    64
+   ],
+   "pivo": [
+    32,
+    32
+   ],
+   "uso": "botão de toque do poder (64x64, desenhar em escala inteira)",
+   "fps_obs": "fps 0 = quadro fixo ou escolhido pelo estado do jogo"
+  },
+  {
+   "arquivo": "assets/ui/poderes/poder_infinito.png",
+   "quadro": [
+    64,
+    64
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "loop": false,
+   "folha": [
+    64,
+    64
+   ],
+   "pivo": [
+    32,
+    32
+   ],
+   "uso": "botão de toque do poder (64x64, desenhar em escala inteira)",
+   "fps_obs": "fps 0 = quadro fixo ou escolhido pelo estado do jogo"
+  },
+  {
+   "arquivo": "assets/icones/app_icone_192.png",
+   "quadro": [
+    192,
+    192
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "loop": false,
+   "folha": [
+    192,
+    192
+   ],
+   "pivo": [
+    0,
+    0
+   ],
+   "uso": "ícone do PWA, fundo opaco (any e maskable: conteúdo no centro 80%)",
+   "fps_obs": "fps 0 = quadro fixo ou escolhido pelo estado do jogo"
+  },
+  {
+   "arquivo": "assets/icones/app_icone_512.png",
+   "quadro": [
+    512,
+    512
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "loop": false,
+   "folha": [
+    512,
+    512
+   ],
+   "pivo": [
+    0,
+    0
+   ],
+   "uso": "ícone do PWA, fundo opaco (any e maskable: conteúdo no centro 80%)",
+   "fps_obs": "fps 0 = quadro fixo ou escolhido pelo estado do jogo"
+  }
+ ]
+}
