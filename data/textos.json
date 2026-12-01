@@ -1,0 +1,64 @@
+{
+  "versao": 1,
+  "telaInicial": {
+    "titulo": "Rin e a Maré Sombria",
+    "subtitulo": "Corra. A carta precisa chegar.",
+    "botaoJogar": "Correr",
+    "instrucoesTeclado": "Espaço para pular, seta para baixo para abaixar, números para usar poderes.",
+    "instrucoesToque": "Toque para pular, deslize para baixo para abaixar, toque nos ícones para usar poderes.",
+    "recorde": "Mais longe: {distancia} m"
+  },
+  "hud": {
+    "barraEco": "Eco",
+    "distancia": "{distancia} m",
+    "ecoInsuficiente": "Eco insuficiente",
+    "poderPronto": "{poder} pronto",
+    "avisoColosso": "Um colosso se ergue da Maré",
+    "colossoDerrotado": "O dom voltou para casa",
+    "lacreAfrouxou": "O lacre afrouxou. Uma nova linha apareceu."
+  },
+  "gameOver": {
+    "titulos": [
+      "A Maré te alcançou",
+      "A névoa fechou o caminho",
+      "A carta esfriou"
+    ],
+    "distancia": "Você correu {distancia} m",
+    "novoRecorde": "Mais longe do que nunca!",
+    "botaoReiniciar": "Correr de novo",
+    "botaoMenu": "Voltar ao portão"
+  },
+  "dicas": [
+    "Passar raspando nos obstáculos enche a barra de Eco.",
+    "Todo colosso tem um ponto fraco rosa.",
+    "Cada colosso só cai com o dom que ele roubou.",
+    "Depois da Turbina forte, o motor engasga. Corra com cuidado.",
+    "As Oito Brasas te deixam invencível, mas a próxima batida é fatal.",
+    "A Vigília mostra onde a névoa vai esconder o próximo obstáculo.",
+    "Quando o lacre esquenta, um colosso está perto.",
+    "Os muros cantam à noite. Na névoa, só você canta."
+  ],
+  "poderes": [
+    { "id": "estrondo", "nome": "Estrondo", "descricao": "Um segundo pulo empurrado por uma explosão de Eco que destrói o que está à frente. Quanto mais longe você corre, maior o estrondo." },
+    { "id": "turbina", "nome": "Turbina", "descricao": "Um dash rápido de recarga curta. Na versão forte, atravessa tudo por 3 segundos, mas depois a turbina engasga e os poderes travam por um tempo." },
+    { "id": "prancha_dagua", "nome": "Prancha d'Água", "descricao": "Rin desliza num jato de água por cima de buracos e espinhos." },
+    { "id": "oito_brasas", "nome": "Oito Brasas", "descricao": "Rin acende oito brasas de Eco no corpo e fica invencível e muito rápida. Quando apagam, sobra só um fôlego, e a próxima batida é fatal." },
+    { "id": "passo_relampago", "nome": "Passo-Relâmpago", "descricao": "O Eco vira eletricidade nas pernas: por poucos segundos, Rin corre mais rápido e desvia sozinha dos obstáculos." },
+    { "id": "vigilia_ferro", "nome": "Vigília de Ferro", "descricao": "Vigília mostra onde cada obstáculo vai surgir. Couraça endurece o corpo para atravessar um obstáculo." },
+    { "id": "cupula_instante", "nome": "Cúpula do Instante", "descricao": "Uma cúpula de Eco que freia tudo ao redor de Rin por alguns segundos." }
+  ],
+  "carta": {
+    "envelope": "Para quem ainda canta, onde o muro termina.",
+    "remetente": "Oyu",
+    "linhas": [
+      "Se você lê isto, a Maré já passou da terceira muralha.",
+      "Não corra de medo. Corra porque alguém espera do outro lado.",
+      "A Maré não nasceu do mal. Nasceu do que esquecemos de cantar.",
+      "Cada colosso é um dom que ela engoliu. Devolva o dom, e ele cai.",
+      "Existe uma Fonte que ainda canta, depois da última cidade.",
+      "Leve esta carta até ela. Só a Fonte consegue abrir o lacre.",
+      "E, Rin: o que você carrega não é só a carta. É o Eco de todos nós. Oyu."
+    ],
+    "aoCompletar": "O lacre se fecha de novo. A Fonte está mais adiante."
+  }
+}
