@@ -54,6 +54,7 @@ Atalhos por grupo de teste:
 - `npm run test:smoke` — carregamento via HTTP, globais em `window`, física de pulo/abaixar, Estrondo, Turbina, Turbina forte, Cúpula do Instante, pausa (`P`/`Esc`/`visibilitychange`), atalhos de teclado, dano/invulnerabilidade e persistência do recorde (`rin_best`) após recarregar.
 - `npm run test:v3` — 24 casos da v3: Oito Brasas e destrave da vida em 1% (por 3 orbes e por 20 s), Passo-Relâmpago (chão, voador, velocidade máxima e colisão forçada sem dano), Vigília de Ferro (1 atravessar e expiração), engasgo bloqueando todos os poderes, toque nos 6 botões em L, zonas de toque/multitouch e partida sem input até o game over.
 - `npm run test:dash-agua` — 9 casos da Prancha d'Água (`prancha_dagua`): custo/duração, passagem sem dano sobre buracos e espinhos, dano sem o poder, bloqueio pelo engasgo da Turbina forte, teclado (`D`/`N`), toque no 7º botão em L preservando a zona de abaixar e geração via `spawn`.
+- `npm run test:cupula-instante` — casos da Cúpula do Instante (`cupula_instante`): medição de distância percorrida por obstáculos com e sem o efeito, desaceleração do mundo e de orbes, escudo de 4 s preservado, volta suave sem teleporte ao terminar e compatibilidade com outros multiplicadores.
 - `npm run test:soak` — teste de estabilidade (soak) do Passo-Relâmpago em velocidade máxima por 75 s simulados.
 
 ## Instalação como PWA (Redmi Pad 2 / Android)

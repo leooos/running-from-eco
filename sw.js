@@ -1,4 +1,4 @@
-const C = 'rin-v6';
+const C = 'rin-v7';
 const A = [
   './',
   './index.html',

@@ -8,6 +8,7 @@
     "test:smoke": "playwright test tests/smoke.spec.js",
     "test:v3": "playwright test tests/v3.spec.js",
     "test:dash-agua": "playwright test tests/dash-dagua.spec.js",
+    "test:cupula-instante": "playwright test tests/cupula-instante.spec.js",
     "test:soak": "playwright test tests/soak-raio.spec.js",
     "serve": "node tests/server.js"
   },
