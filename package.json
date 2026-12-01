@@ -10,6 +10,7 @@
     "test:dash-agua": "playwright test tests/dash-dagua.spec.js",
     "test:cupula-instante": "playwright test tests/cupula-instante.spec.js",
     "test:audio": "playwright test tests/audio.spec.js",
+    "test:colossos": "playwright test tests/colossos.spec.js",
     "test:soak": "playwright test tests/soak-raio.spec.js",
     "serve": "node tests/server.js"
   },

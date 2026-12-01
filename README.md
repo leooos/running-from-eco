@@ -11,6 +11,7 @@ O jogo usa Canvas 2D puro e scripts clássicos carregados em ordem, sem bundler 
 | `index.html` | Casca HTML, elemento `<canvas>`, CSS básico e carga ordenada dos scripts |
 | `js/config.js` | Constantes da resolução lógica (`960×400`), física, passo fixo (`1/120 s`) e tabela `BAL` |
 | `js/audio.js` | Música de fundo, stingers e SFX originais em WebAudio puro, fallback de autoplay, pausa e controle de mute (`rin_muted`) |
+| `js/colossos.js` | Colossos da Maré Sombria (O Emparedado, Arrastão e Rasga-Chão), ataques telegrafados, vulnerabilidades e HUD de encontro |
 | `js/powers.js` | Definição dos poderes (`POWERS`), ativação (`usePower`) e estado de disponibilidade (`pronto`, `livre`) |
 | `js/input.js` | Teclado, botões de toque em L (`BTNS`), pointer events e pausa por visibilidade da aba |
 | `js/logic.js` | Estado da partida (`state`), `reset`, utilitários, spawn, colisões, efeitos temporários, desvio automático e `update` |
@@ -57,6 +58,7 @@ Atalhos por grupo de teste:
 - `npm run test:dash-agua` — 9 casos da Prancha d'Água (`prancha_dagua`): custo/duração, passagem sem dano sobre buracos e espinhos, dano sem o poder, bloqueio pelo engasgo da Turbina forte, teclado (`D`/`N`), toque no 7º botão em L preservando a zona de abaixar e geração via `spawn`.
 - `npm run test:cupula-instante` — casos da Cúpula do Instante (`cupula_instante`): medição de distância percorrida por obstáculos com e sem o efeito, desaceleração do mundo e de orbes, escudo de 4 s preservado, volta suave sem teleporte ao terminar e compatibilidade com outros multiplicadores.
 - `npm run test:audio` — áudio WebAudio sintetizado, fallback de autoplay com `AudioContext` suspenso, persistência de mute (`rin_muted`) após recarregar, tecla `M`, botão na HUD sem alterar os 7 botões de poder, pausa/retomada de áudio e SFX/stingers sem erros no console.
+- `npm run test:colossos` — casos dos Colossos da Maré Sombria (O Emparedado, Arrastão e Rasga-Chão): aparição por distância, telegrafia na HUD, dano apenas pelo poder certo, rejeição de poderes errados, recompensas/vitória, game over e preservação de física e botões.
 - `npm run test:soak` — teste de estabilidade (soak) do Passo-Relâmpago em velocidade máxima por 75 s simulados.
 
 ## Instalação como PWA (Redmi Pad 2 / Android)

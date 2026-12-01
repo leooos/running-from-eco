@@ -229,6 +229,11 @@ function drawButtons(s) {
       ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 4; ctx.beginPath();
       ctx.arc(b.x, b.y, BR + 2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ativo); ctx.stroke();
     }
+    if (s.colosso && (s.colosso.fase === 'luta' || s.colosso.fase === 'entrada') && s.colosso.poder === b.id) {
+      const p = 0.55 + 0.45 * Math.abs(Math.sin(s.t * 8));
+      ctx.strokeStyle = `rgba(255,95,165,${p})`; ctx.lineWidth = 4; ctx.beginPath();
+      ctx.arc(b.x, b.y, BR + 6, 0, Math.PI * 2); ctx.stroke();
+    }
     ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
     if (b.nome.includes(' ') || b.nome.includes('-')) {
       let l1, l2;
@@ -280,6 +285,7 @@ function drawHUD(s) {
   }
   ctx.fillStyle = '#fff'; ctx.font = 'bold 20px monospace'; ctx.textAlign = 'right';
   ctx.fillText(String(Math.floor(s.score)).padStart(5, '0') + '  REC ' + String(best).padStart(5, '0'), W - 16, 30);
+  if (typeof drawColossoHUD === 'function') drawColossoHUD(s);
 }
 
 function drawMuteButton() {
@@ -349,7 +355,19 @@ function draw() {
   for (const o of s.orbs) { ctx.beginPath(); ctx.arc(o.x, o.y + Math.sin(s.t * 6 + o.x * 0.02) * 4, 9, 0, Math.PI * 2); ctx.fill(); }
   for (const o of s.obs) {
     ctx.save(); if (o.ghost) ctx.globalAlpha = 0.35;
-    if (o.fly) {
+    if (o.tipo === 'colosso_bloco') {
+      ctx.fillStyle = '#5c4a60'; ctx.fillRect(o.x, o.y, o.w, o.h);
+      ctx.fillStyle = '#8b7490'; ctx.fillRect(o.x, o.y, o.w, 6);
+      ctx.strokeStyle = '#ff6aa8'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(o.x + 8, o.y + 8); ctx.lineTo(o.x + o.w - 10, o.y + o.h - 10);
+      ctx.moveTo(o.x + o.w - 12, o.y + 10); ctx.lineTo(o.x + 12, o.y + o.h - 12);
+      ctx.stroke();
+    } else if (o.tipo === 'colosso_pata') {
+      ctx.fillStyle = '#243547'; ctx.fillRect(o.x, o.y, o.w, o.h);
+      ctx.fillStyle = '#5e7e99'; ctx.fillRect(o.x, o.y, o.w, 5);
+      ctx.fillStyle = '#ff6aa8'; ctx.fillRect(o.x + 4, o.y + o.h / 2 - 3, 8, 6);
+    } else if (o.fly) {
       ctx.fillStyle = '#1b0f26'; ctx.fillRect(o.x, o.y, o.w, o.h);
       ctx.fillStyle = '#c4f'; ctx.fillRect(o.x + 6, o.y + 12, 6, 6);
     } else if (o.tipo === 'buraco') {
@@ -397,12 +415,20 @@ function draw() {
     }
     ctx.restore();
   }
+  if (typeof drawColosso === 'function') drawColosso(s);
   drawRin(s);
   for (const f of s.fx) {
     const a = Math.max(0, 1 - f.t / f.life);
     if (f.type === 'ring') {
       ctx.strokeStyle = `rgba(255,170,60,${a})`; ctx.lineWidth = 8;
       ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.stroke();
+    } else if (f.type === 'feixe_colosso') {
+      ctx.save();
+      ctx.strokeStyle = `rgba(${f.cor},${a})`; ctx.lineWidth = 8 * a + 2;
+      ctx.beginPath(); ctx.moveTo(f.x1, f.y1); ctx.lineTo(f.x2, f.y2); ctx.stroke();
+      ctx.strokeStyle = `rgba(255,220,240,${a})`; ctx.lineWidth = 3 * a + 1;
+      ctx.beginPath(); ctx.moveTo(f.x1, f.y1); ctx.lineTo(f.x2, f.y2); ctx.stroke();
+      ctx.restore();
     } else if (f.type === 'p') {
       ctx.fillStyle = `rgba(${f.cor},${a})`; ctx.fillRect(f.x, f.y, 5, 5);
     } else if (f.type === 'smoke') {

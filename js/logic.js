@@ -22,6 +22,11 @@ function reset() {
     autoDuck: false,           // abaixar automático do Passo-Relâmpago
     cd: { turbina: 0 },
     turbinaHold: null,
+    colosso: null,
+    proximoColossoScore: BAL.colossoDistIni,
+    colossoIdx: 0,
+    colossosDerrotados: 0,
+    bannerColosso: null,
     rin: { x: 120, y: GROUND, vy: 0, w: 34, h: 56, duck: false, onGround: true, usedBurst: false, burst: false, inv: 0, dashOff: 0 },
     obs: [], orbs: [], fx: []
   };
@@ -112,13 +117,14 @@ function gameOver(s) {
 
 function dano(s, o) {
   const r = s.rin;
+  const dmg = o.dano || BAL.dano;
   if (o.tipo === 'buraco') o.passed = true;
   else o.dead = true;
   burst(s, o.x + o.w / 2, o.tipo === 'buraco' ? GROUND : o.y + o.h / 2, '200,80,255', 12);
-  if (s.lockedHP) s.hp = 0; else s.hp -= BAL.dano;
+  if (s.lockedHP) s.hp = 0; else s.hp -= dmg;
   if (s.hp <= 0) { gameOver(s); return; }
   r.inv = BAL.invulDano;
-  texto(s, r.x, r.y - r.h - 20, '-' + BAL.dano, '255,90,90');
+  texto(s, r.x, r.y - r.h - 20, '-' + dmg, '255,90,90');
   if (typeof audio !== 'undefined') audio.playStinger('dano');
 }
 
@@ -231,9 +237,16 @@ function update(dt) {
   if (e.prancha_dagua > 0 && Math.random() < dt * 22) {
     s.fx.push({ type: 'p', x: r.x + r.dashOff - 4, y: r.y - 2, vx: -160 - Math.random() * 140, vy: -60 - Math.random() * 110, t: 0, life: .38, cor: '140,220,255' });
   }
-  // spawn
-  s.next -= dist;
-  if (s.next <= 0) spawn(s);
+  // colossos da Maré Sombria
+  if (typeof updateColosso === 'function') {
+    updateColosso(s, dt);
+    if (s.mode !== 'play') { updateFx(s, dt); return; }
+  }
+  // spawn (pausado durante encontro com colosso)
+  if (!s.colosso) {
+    s.next -= dist;
+    if (s.next <= 0) spawn(s);
+  }
   // obstáculos
   const rx = r.x + r.dashOff, ry = r.y - r.h;
   for (const o of s.obs) {
