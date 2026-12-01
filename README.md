@@ -130,3 +130,22 @@ O service worker (`sw.js`) usa estratégia **cache-first**: ele responde direto 
 
 - **A cada nova versão**, altere o nome do cache `C` em `sw.js` (por exemplo, de `rin-v4` para `rin-v5`, `rin-v6`, e assim por diante). Sem essa mudança, o navegador e o tablet continuarão carregando a versão antiga do jogo.
 - **Sempre que adicionar novos arquivos** (scripts, estilos, sprites, áudio etc.), inclua todos os caminhos no array `A` dentro de `sw.js` para que fiquem disponíveis offline.
+
+### Se o GitHub Pages parecer “travado” numa versão antiga
+
+O site em [https://leooos.github.io/running-from-eco/](https://leooos.github.io/running-from-eco/) publica a raiz da branch `main`. Quando o deploy está ok (cache `rin-v10` ou superior no `sw.js` publicado), mas o celular/tablet ainda mostra retângulos, poderes antigos ou um `index.html` monolítico, o problema é o **cache local do service worker** (ou do PWA instalado), não o Pages.
+
+**Chrome no Android (aba ou PWA instalado):**
+
+1. Abra o site no Chrome (não só pelo atalho do app, se possível).
+2. Toque no cadeado / ícone **ⓘ** à esquerda do endereço → **Permissões** / **Configurações do site** (em alguns aparelhos: menu **⋮** → **Informações do site**).
+3. Toque em **Limpar e redefinir** / **Excluir dados do site** (ou *Clear & reset* / *Delete site data*) e confirme.
+4. Feche todas as abas do jogo e, se o PWA estiver instalado, force o fechamento do app nas apps recentes.
+5. Reabra [https://leooos.github.io/running-from-eco/](https://leooos.github.io/running-from-eco/) com internet. O `sw.js` deve mostrar `rin-v10` (ou superior) e a arte/sprites devem carregar.
+
+**Atalhos úteis:**
+
+- Hard refresh no desktop: `Ctrl+Shift+R` (Windows/Linux) ou `Cmd+Shift+R` (macOS).
+- Conferir a versão publicada sem cache do app: abra `https://leooos.github.io/running-from-eco/sw.js` numa aba anônima e veja a linha `const C = 'rin-v…';`.
+
+Se a aba anônima já mostra a versão nova e o app instalado ainda não, desinstale o PWA e instale de novo pelo menu **⋮** → **Instalar app**.
