@@ -1,0 +1,27 @@
+# Dependências e arquivos web copiados dinamicamente da raiz
+node_modules/
+www/
+
+# Artefatos gerados pelo Android / Gradle
+android/.gradle/
+android/.idea/
+android/build/
+android/app/build/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/capacitor-cordova-android-plugins/build/
+android/local.properties
+android/captures/
+android/.cxx/
+
+# Binários e credenciais de assinatura (nunca commitar)
+*.apk
+*.aab
+*.ap_
+*.dex
+*.keystore
+*.jks
+*.p12
+key.properties
+keystore.properties

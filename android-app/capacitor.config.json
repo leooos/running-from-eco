@@ -1,0 +1,10 @@
+{
+  "appId": "io.github.leooos.rin",
+  "appName": "Rin – A Mensageira",
+  "webDir": "www",
+  "backgroundColor": "#111111",
+  "android": {
+    "backgroundColor": "#111111",
+    "allowMixedContent": false
+  }
+}
