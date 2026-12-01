@@ -5,11 +5,18 @@ var input = { duck: false };
 
 function pressJump() {
   const s = state;
-  if (s.paused) { s.paused = false; return; }
-  if (s.mode === 'start' || (s.mode === 'over' && s.overT > 0.4)) { reset(); return; }
+  if (s.paused) { setPause(false); return; }
+  if (s.mode === 'start' || (s.mode === 'over' && s.overT > 0.4)) {
+    reset();
+    if (typeof audio !== 'undefined') audio.onRunStart();
+    return;
+  }
   if (s.mode !== 'play') return;
   const r = s.rin;
-  if (r.onGround) { r.vy = JUMP_V; r.onGround = false; } else usePower('estrondo');
+  if (r.onGround) {
+    r.vy = JUMP_V; r.onGround = false;
+    if (typeof audio !== 'undefined') audio.playSfx('pulo');
+  } else usePower('estrondo');
 }
 
 function releaseJump() {
@@ -33,7 +40,13 @@ function turbinaRelease() {
 
 function setPause(v) {
   state.paused = v;
-  if (v) { state.turbinaHold = null; input.duck = false; }
+  if (v) {
+    state.turbinaHold = null;
+    input.duck = false;
+    if (typeof audio !== 'undefined') audio.pause();
+  } else {
+    if (typeof audio !== 'undefined') audio.resume();
+  }
 }
 
 const KEYS_JUMP = ['Space', 'ArrowUp', 'KeyW'];
@@ -59,6 +72,14 @@ const BTNS = [
   { id: 'vigilia_ferro',   nome: 'VIGÍLIA DE FERRO',   custo: '30',    x: W - 322, y: H - 50,  cor: '#8a4fd0' },
   { id: 'prancha_dagua',   nome: "PRANCHA D'ÁGUA",     custo: String(BAL.prancha_daguaCusto), x: W - 412, y: H - 50, cor: '#148fa0' }
 ];
+
+// botão de som/mudo no canto superior direito (fora dos 7 botões de poder)
+var MUTE_BTN = { x: W - 98, y: 44, w: 82, h: 30, pad: 6 };
+
+function muteBtnAt(p) {
+  const m = MUTE_BTN, pad = m.pad || 0;
+  return p.x >= m.x - pad && p.x <= m.x + m.w + pad && p.y >= m.y - pad && p.y <= m.y + m.h + pad;
+}
 
 function btnAt(p) {
   let best = null, bd = 1e9;
@@ -86,6 +107,11 @@ function ptrUp(e) {
 
 function initInput() {
   addEventListener('keydown', e => {
+    if (typeof audio !== 'undefined') audio.unlock();
+    if (e.code === 'KeyM') {
+      if (!e.repeat && typeof audio !== 'undefined') audio.toggleMute();
+      return;
+    }
     if (KEYS_JUMP.includes(e.code)) { e.preventDefault(); if (!e.repeat) pressJump(); }
     else if (KEYS_DUCK.includes(e.code)) { e.preventDefault(); input.duck = true; }
     else if (KEYS_TURBINA.includes(e.code)) { if (!e.repeat) turbinaPress(); }
@@ -102,7 +128,13 @@ function initInput() {
   cv.addEventListener('pointerdown', e => {
     e.preventDefault();
     try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+    if (typeof audio !== 'undefined') audio.unlock();
     const s = state, p = toLogical(e);
+    if (muteBtnAt(p)) {
+      if (typeof audio !== 'undefined') audio.toggleMute();
+      ptrs.set(e.pointerId, 'mute');
+      return;
+    }
     let a = 'none';
     const btn = (s.mode === 'play' && !s.paused) ? btnAt(p) : null;
     if (btn) {
@@ -120,6 +152,14 @@ function initInput() {
   cv.addEventListener('pointercancel', ptrUp);
   cv.addEventListener('contextmenu', e => e.preventDefault());
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && state.mode === 'play') setPause(true);
+    if (document.hidden) {
+      if (state.mode === 'play') setPause(true);
+      else if (typeof audio !== 'undefined') audio.pause();
+    } else if (state.mode !== 'play' && !state.paused) {
+      if (typeof audio !== 'undefined') audio.resume();
+    }
+  });
+  addEventListener('pagehide', () => {
+    if (typeof audio !== 'undefined') audio.pause();
   });
 }

@@ -1,10 +1,11 @@
-const C = 'rin-v7';
+const C = 'rin-v8';
 const A = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon.svg',
   './js/config.js',
+  './js/audio.js',
   './js/powers.js',
   './js/input.js',
   './js/logic.js',

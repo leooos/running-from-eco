@@ -25,6 +25,7 @@ function reset() {
     rin: { x: 120, y: GROUND, vy: 0, w: 34, h: 56, duck: false, onGround: true, usedBurst: false, burst: false, inv: 0, dashOff: 0 },
     obs: [], orbs: [], fx: []
   };
+  if (typeof audio !== 'undefined') audio.stopMusic();
 }
 
 function overlap(ax, ay, aw, ah, bx, by, bw, bh, pad) {
@@ -103,6 +104,10 @@ function gameOver(s) {
   s.mode = 'over'; s.overT = 0; s.hp = 0; s.turbinaHold = null;
   const sc = Math.floor(s.score);
   if (sc > best) { best = sc; localStorage.setItem('rin_best', best); }
+  if (typeof audio !== 'undefined') {
+    audio.stopMusic();
+    audio.playStinger('game_over');
+  }
 }
 
 function dano(s, o) {
@@ -114,11 +119,13 @@ function dano(s, o) {
   if (s.hp <= 0) { gameOver(s); return; }
   r.inv = BAL.invulDano;
   texto(s, r.x, r.y - r.h - 20, '-' + BAL.dano, '255,90,90');
+  if (typeof audio !== 'undefined') audio.playStinger('dano');
 }
 
 function destravar(s) {
   s.lockedHP = false; s.hp = Math.max(s.hp, BAL.destravaVida);
   texto(s, s.rin.x, s.rin.y - 90, 'RECUPERADA!', '120,255,140');
+  if (typeof audio !== 'undefined') audio.playStinger('destrave');
 }
 
 function tickEffects(s, dt) {
@@ -129,6 +136,7 @@ function tickEffects(s, dt) {
   if (tinhaAtravessa && e.atravessa <= 0 && s.turbinaForteAtivo) {
     s.turbinaForteAtivo = false; e.engasgado = BAL.engasgo; s.turbinaHold = null;
     texto(s, s.rin.x, s.rin.y - 90, 'ENGASGOU!', '200,200,200');
+    if (typeof audio !== 'undefined') audio.playStinger('engasgo');
   }
   if (tinhaOitoBrasas && e.oito_brasas <= 0) {
     s.hp = 1; s.lockedHP = true; s.lockT = 0; s.lockOrbs = 0;
@@ -163,6 +171,7 @@ function autoDesvio(s, ws) {
   } else if (r.onGround && tc < BAL.passo_relampagoAntecipa && tc > -0.05) {
     r.vy = JUMP_V; r.onGround = false;
     s.fx.push({ type: 'bolt', x: rx + r.w / 2, y: r.y - r.h / 2, t: 0, life: .25 });
+    if (typeof audio !== 'undefined') audio.playSfx('pulo');
   }
 }
 
@@ -259,7 +268,10 @@ function update(dt) {
     }
     if (!o.passed && o.x + o.w < rx) {
       o.passed = true; s.score += 10; addEco(s, BAL.ecoPassar);
-      if (o.close && !o.touched) { addEco(s, BAL.ecoQuase); texto(s, rx, ry - 20, 'QUASE! +' + BAL.ecoQuase); }
+      if (o.close && !o.touched) {
+        addEco(s, BAL.ecoQuase); texto(s, rx, ry - 20, 'QUASE! +' + BAL.ecoQuase);
+        if (typeof audio !== 'undefined') audio.playSfx('quase');
+      }
     }
   }
   if (s.mode !== 'play') { updateFx(s, dt); return; }
@@ -269,6 +281,7 @@ function update(dt) {
     o.x -= dist * cupulaFatorLocal(s, o.x, o.y);
     if (!o.got && overlap(rx, ry, r.w, r.h, o.x - 12, o.y - 12, 24, 24, 0)) {
       o.got = true; addEco(s, BAL.ecoOrbe); texto(s, o.x, o.y - 10, '+' + BAL.ecoOrbe + ' ECO');
+      if (typeof audio !== 'undefined') audio.playSfx('orbe');
       if (s.lockedHP) s.lockOrbs++;
     }
   }
