@@ -1,0 +1,16 @@
+{
+  "name": "rin-a-mensageira",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Testes automatizados em Playwright para o jogo Rin, a Mensageira",
+  "scripts": {
+    "test": "playwright test",
+    "test:smoke": "playwright test tests/smoke.spec.js",
+    "test:v3": "playwright test tests/v3.spec.js",
+    "test:soak": "playwright test tests/soak-raio.spec.js",
+    "serve": "node tests/server.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0"
+  }
+}

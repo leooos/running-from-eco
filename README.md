@@ -31,6 +31,30 @@ Depois abra [http://localhost:8000](http://localhost:8000) no navegador.
 
 > Abrir o `index.html` diretamente via `file://` permite jogar no desktop, mas impede o registro do service worker e a instalação como PWA.
 
+## Testes automatizados
+
+O repositório inclui uma suíte em Playwright que sobe automaticamente um servidor HTTP local em `http://localhost:8000` (`tests/server.js`) e valida o jogo sem depender de `file://`. Qualquer erro de console ou exceção na página faz o teste falhar.
+
+Na primeira vez, instale as dependências de desenvolvimento (Node 18+):
+
+```bash
+npm install
+```
+
+Para rodar toda a suíte:
+
+```bash
+npm test
+```
+
+> Os testes usam o Google Chrome instalado no sistema quando disponível ou o Chromium do Playwright (`npx playwright install chromium`). Você também pode informar um executável específico com `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
+
+Atalhos por grupo de teste:
+
+- `npm run test:smoke` — carregamento via HTTP, globais em `window`, física de pulo/abaixar, Explosão, Motor, Motor forte, Infinito, pausa (`P`/`Esc`/`visibilitychange`), atalhos de teclado, dano/invulnerabilidade e persistência do recorde (`rin_best`) após recarregar.
+- `npm run test:v3` — 24 casos da v3: Fúria e destrave da vida em 1% (por 3 orbes e por 20 s), Raio (chão, voador, velocidade máxima e colisão forçada sem dano), Visão (1 atravessar e expiração), engasgo bloqueando todos os poderes, toque nos 6 botões em L, zonas de toque/multitouch e partida sem input até o game over.
+- `npm run test:soak` — teste de estabilidade (soak) do Raio em velocidade máxima por 75 s simulados.
+
 ## Instalação como PWA (Redmi Pad 2 / Android)
 
 Para instalar como aplicativo no Redmi Pad 2 (ou em outro dispositivo Android):
