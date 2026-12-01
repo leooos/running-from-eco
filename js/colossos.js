@@ -295,6 +295,7 @@ function danoColossoDireto(s, c) {
   else s.hp -= BAL.colossoDano;
   if (s.hp <= 0) { gameOver(s); return; }
   r.inv = BAL.invulDano;
+  r.hurtT = 0;
   texto(s, r.x, r.y - r.h - 20, '-' + BAL.colossoDano, '255,90,90');
   if (typeof audio !== 'undefined') audio.playStinger('dano');
 }
@@ -613,6 +614,80 @@ function drawRasgaChao(c, s) {
   }
 }
 
+const COLOSSO_SPRITE_BASE = {
+  emparedado: { prefixo: 'colosso_1_emparedado', flipX: false },
+  arrastao: { prefixo: 'colosso_2_arrastao', flipX: true },
+  rasga_chao: { prefixo: 'colosso_3_rasga_chao', flipX: false }
+};
+
+function drawColossoSprite(c, s) {
+  if (typeof SPRITES === 'undefined') return false;
+  const cfg = COLOSSO_SPRITE_BASE[c.id];
+  if (!cfg) return false;
+
+  let estado = 'parado';
+  let frame = Math.floor(c.tempo * 6) % 4;
+  if (c.hitFlash > 0) {
+    estado = 'dano';
+    // Quadro 0 = clarão branco breve, quadro 1 = recuo com rachadura
+    frame = c.hitFlash > 0.34 ? 0 : 1;
+  } else if (c.atkEstado === 'telegrafia') {
+    estado = 'aviso';
+    const decorrido = Math.max(0, BAL.colossoTelegrafia - c.atkTimer);
+    frame = Math.min(2, Math.floor(decorrido * 6));
+  }
+
+  const key = cfg.prefixo + '_' + estado;
+  if (!SPRITES.isReady(key)) return false;
+
+  // Ancoragem na base lógica (y = c.y + c.h). Arrastão é espelhado para a cabeça/lanterna encarar Rin à esquerda.
+  const anchorX = c.id === 'arrastao' ? c.x + 192 : c.x + c.w / 2;
+  const anchorY = c.y + c.h;
+
+  // Sombra/névoa sutil sob a base
+  if (c.id === 'emparedado') {
+    ctx.fillStyle = 'rgba(35,10,48,0.55)';
+    ctx.beginPath();
+    ctx.ellipse(c.x + c.w * 0.5, GROUND + 2, 76, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  SPRITES.drawFrame(ctx, key, frame, anchorX, anchorY, { flipX: cfg.flipX });
+
+  if (c.resistFlash > 0) {
+    ctx.save();
+    ctx.strokeStyle = `rgba(210,190,235,${Math.min(0.8, c.resistFlash * 1.8)})`;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(Math.round(c.x), Math.round(c.y), Math.round(c.w), Math.round(c.h));
+    ctx.restore();
+  }
+
+  // Guias visuais de telegrafia preservados sobre o sprite
+  if (c.id === 'arrastao' && c.atkEstado === 'telegrafia') {
+    const ty = c.proxAtaqueTipo === 'alto' ? GROUND - 58 : GROUND - 18;
+    ctx.save();
+    ctx.setLineDash([8, 6]);
+    ctx.strokeStyle = 'rgba(255,210,70,0.85)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(c.x - 10, ty);
+    ctx.lineTo(c.x - 240, ty);
+    ctx.stroke();
+    ctx.restore();
+  } else if (c.id === 'rasga_chao' && c.atkEstado === 'telegrafia') {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,150,70,0.9)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(c.x - 8, GROUND);
+    ctx.lineTo(c.x - 190, GROUND);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  return true;
+}
+
 function drawColosso(s) {
   const c = s.colosso;
   if (!c || c.fase === 'aviso') return;
@@ -621,9 +696,11 @@ function drawColosso(s) {
   if (c.fase === 'derrota') {
     ctx.globalAlpha = Math.max(0.15, c.faseT / 1.4);
   }
-  if (c.id === 'emparedado') drawEmparedado(c, s);
-  else if (c.id === 'arrastao') drawArrastao(c, s);
-  else drawRasgaChao(c, s);
+  if (!drawColossoSprite(c, s)) {
+    if (c.id === 'emparedado') drawEmparedado(c, s);
+    else if (c.id === 'arrastao') drawArrastao(c, s);
+    else drawRasgaChao(c, s);
+  }
 
   // Marcador "!" pulsante acima do colosso durante telegrafia de ataque
   if (c.fase === 'luta' && c.atkEstado === 'telegrafia') {

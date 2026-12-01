@@ -27,7 +27,11 @@ function reset() {
     colossoIdx: 0,
     colossosDerrotados: 0,
     bannerColosso: null,
-    rin: { x: 120, y: GROUND, vy: 0, w: 34, h: 56, duck: false, onGround: true, usedBurst: false, burst: false, inv: 0, dashOff: 0 },
+    rin: {
+      x: 120, y: GROUND, vy: 0, w: 34, h: 56, duck: false, onGround: true,
+      usedBurst: false, burst: false, inv: 0, dashOff: 0,
+      runPhase: 0, duckT: 0, landT: -1, hurtT: -1, powerT: -1
+    },
     obs: [], orbs: [], fx: []
   };
   if (typeof audio !== 'undefined') audio.stopMusic();
@@ -88,16 +92,25 @@ function cupulaFatorLocal(s, cx, cy) {
 function spawn(s) {
   const roll = Math.random();
   if (s.score > 150 && roll < 0.28) {
-    s.obs.push({ x: SPAWN_X, y: GROUND - 76, w: 44, h: 36, fly: true }); // voador: abaixe
+    const visual = Math.random() < 0.6 ? 'mariposa' : 'viga';
+    s.obs.push({ x: SPAWN_X, y: GROUND - 76, w: 44, h: 36, fly: true, visual, animOff: Math.random() * 2 }); // voador: abaixe
   } else if (roll >= 0.28 && roll < 0.46) {
     const w = 56 + Math.random() * 28;
-    s.obs.push({ x: SPAWN_X, y: GROUND - 8, w, h: H - GROUND + 8, tipo: 'buraco' }); // buraco: pule ou Prancha d'Água
+    s.obs.push({ x: SPAWN_X, y: GROUND - 8, w, h: H - GROUND + 8, tipo: 'buraco', animOff: Math.random() * 2 }); // buraco: pule ou Prancha d'Água
   } else if (roll >= 0.46 && roll < 0.64) {
     const w = 52 + Math.random() * 28;
-    s.obs.push({ x: SPAWN_X, y: GROUND - 22, w, h: 22, tipo: 'espinhos' }); // espinhos: pule ou Prancha d'Água
+    s.obs.push({ x: SPAWN_X, y: GROUND - 22, w, h: 22, tipo: 'espinhos', animOff: Math.random() * 2 }); // espinhos: pule ou Prancha d'Água
   } else {
     const h = 36 + Math.random() * 34, w = 26 + Math.random() * 26;
-    s.obs.push({ x: SPAWN_X, y: GROUND - h, w, h });
+    let visual;
+    if (w >= 44 && h <= 48) visual = 'carroca';
+    else if (h <= 46) {
+      const rVar = Math.random();
+      visual = rVar < 0.34 ? 'lesma' : rVar < 0.68 ? 'sapo' : 'muralha';
+    } else {
+      visual = Math.random() < 0.72 ? 'muralha' : 'carroca';
+    }
+    s.obs.push({ x: SPAWN_X, y: GROUND - h, w, h, visual, animOff: Math.random() * 2 });
   }
   if (Math.random() < 0.45) {
     s.orbs.push({ x: SPAWN_X + 160 + Math.random() * 120, y: GROUND - 110 - Math.random() * 70 });
@@ -124,6 +137,7 @@ function dano(s, o) {
   if (s.lockedHP) s.hp = 0; else s.hp -= dmg;
   if (s.hp <= 0) { gameOver(s); return; }
   r.inv = BAL.invulDano;
+  r.hurtT = 0;
   texto(s, r.x, r.y - r.h - 20, '-' + dmg, '255,90,90');
   if (typeof audio !== 'undefined') audio.playStinger('dano');
 }
@@ -226,10 +240,28 @@ function update(dt) {
   const abaixar = input.duck || s.autoDuck;
   r.duck = abaixar && r.onGround;
   r.h = r.duck ? 30 : 56;
+  const estavaNoChao = r.onGround;
   r.vy += GRAV * dt * (abaixar && !r.onGround ? 2.5 : 1);
   r.y += r.vy * dt;
   if (r.y >= GROUND) { r.y = GROUND; r.vy = 0; r.onGround = true; r.usedBurst = false; r.burst = false; }
   else r.onGround = false;
+  if (!estavaNoChao && r.onGround) r.landT = 0;
+  if (r.landT >= 0) {
+    r.landT += dt;
+    if (r.landT >= 2 / 15 || !r.onGround || r.duck) r.landT = -1;
+  }
+  if (r.duck) r.duckT += dt;
+  else r.duckT = 0;
+  if (r.hurtT >= 0) {
+    r.hurtT += dt;
+    if (r.hurtT >= 0.08 + 2 / 12) r.hurtT = -1;
+  }
+  if (r.powerT >= 0) {
+    r.powerT += dt;
+    if (r.powerT >= 0.14) r.powerT = -1;
+  }
+  const fracVel = Math.max(0, Math.min(1, (s.speed - BAL.velIni) / (BAL.velMax - BAL.velIni)));
+  r.runPhase = ((r.runPhase || 0) + dt * (12 + 6 * fracVel)) % 8;
   if (r.inv > 0) r.inv = Math.max(0, r.inv - dt);
   if (e.engasgado > 0 && Math.random() < dt * 25) {
     s.fx.push({ type: 'smoke', x: r.x + r.dashOff, y: r.y - r.h + 10, vx: -80 - Math.random() * 60, vy: -30 - Math.random() * 40, t: 0, life: .8 });
@@ -294,6 +326,7 @@ function update(dt) {
     o.x -= dist * cupulaFatorLocal(s, o.x, o.y);
     if (!o.got && overlap(rx, ry, r.w, r.h, o.x - 12, o.y - 12, 24, 24, 0)) {
       o.got = true; addEco(s, BAL.ecoOrbe); texto(s, o.x, o.y - 10, '+' + BAL.ecoOrbe + ' ECO');
+      s.fx.push({ type: 'sprite_fx', sprite: 'orbe_eco_coleta', x: o.x, y: o.y, t: 0, life: 4 / 20 });
       if (typeof audio !== 'undefined') audio.playSfx('orbe');
       if (s.lockedHP) s.lockOrbs++;
     }

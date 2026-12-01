@@ -20,6 +20,9 @@ var POWERS = {
         const ox = o.x + o.w / 2, oy = o.y + o.h / 2;
         if (!o.dead && o.tipo !== 'buraco' && ox > r.x - 10 && Math.hypot(ox - cx, oy - cy) < R + o.w / 2) {
           o.dead = true; s.score += 50; burst(s, ox, oy, '255,150,40', 14);
+          if (!o.fly && o.tipo !== 'espinhos' && o.tipo !== 'colosso_pata') {
+            s.fx.push({ type: 'sprite_fx', sprite: 'obstaculo_muralha_quebra', x: ox, y: GROUND, t: 0, life: 4 / 20 });
+          }
         }
       }
     }
@@ -98,6 +101,7 @@ function usePower(id) {
   const s = state, p = POWERS[id];
   if (!p || !p.canUse(s)) return false;
   s.eco -= p.custo;
+  s.rin.powerT = 0;
   p.activate(s);
   if (typeof audio !== 'undefined') audio.playSfx(id);
   if (typeof onPowerUsedColosso === 'function') onPowerUsedColosso(s, id);

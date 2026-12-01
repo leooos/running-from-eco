@@ -12,6 +12,7 @@ function resize() {
   cv.width = Math.round(W * s * dpr);
   cv.height = Math.round(H * s * dpr);
   ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  ctx.imageSmoothingEnabled = false;
 }
 
 addEventListener('resize', resize);

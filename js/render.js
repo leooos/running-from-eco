@@ -1,30 +1,80 @@
 'use strict';
 
 // ===== DESENHO =====
+function animTempoVisual(s) {
+  if (s.mode === 'start') {
+    return typeof performance !== 'undefined' ? performance.now() / 1000 : 0;
+  }
+  return s.t;
+}
+
+function modPos(v, m) {
+  return ((v % m) + m) % m;
+}
+
 function drawBg(s) {
-  const g = ctx.createLinearGradient(0, 0, 0, GROUND);
-  g.addColorStop(0, '#2b1d3a'); g.addColorStop(1, '#7a4a5a');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, GROUND);
-  const off = (s.bg * 0.2) % 240;
-  ctx.fillStyle = '#3b2a4a';
-  for (let x = -off; x < W + 240; x += 240) {
-    ctx.fillRect(x, GROUND - 110, 240, 110);
-    for (let k = 0; k < 240; k += 30) ctx.fillRect(x + k, GROUND - 122, 15, 12);
-    ctx.fillRect(x + 90, GROUND - 170, 50, 60);
-    ctx.fillRect(x + 85, GROUND - 182, 12, 12);
-    ctx.fillRect(x + 109, GROUND - 182, 12, 12);
-    ctx.fillRect(x + 133, GROUND - 182, 12, 12);
+  ctx.imageSmoothingEnabled = false;
+  const temSprites = typeof SPRITES !== 'undefined';
+
+  // Céu fixo (960x400)
+  if (!temSprites || !SPRITES.drawFrame(ctx, 'cenario_ceu', 0, 0, H)) {
+    const g = ctx.createLinearGradient(0, 0, 0, GROUND);
+    g.addColorStop(0, '#2b1d3a'); g.addColorStop(1, '#7a4a5a');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, GROUND);
   }
-  const off2 = (s.bg * 0.5) % 320;
-  ctx.fillStyle = '#4a3045';
-  for (let x = -off2; x < W + 320; x += 320) {
-    ctx.fillRect(x, GROUND - 60, 200, 60);
-    for (let k = 0; k < 200; k += 25) ctx.fillRect(x + k, GROUND - 70, 12, 10);
+
+  // Nuvens em parallax 0.05 (topo em y=20 -> pivô [0,180] em y=200)
+  if (temSprites && SPRITES.isReady('cenario_nuvens')) {
+    const offN = Math.floor(modPos(s.bg * 0.05, 960));
+    SPRITES.drawFrame(ctx, 'cenario_nuvens', 0, -offN, 200);
+    SPRITES.drawFrame(ctx, 'cenario_nuvens', 0, -offN + 960, 200);
   }
-  ctx.fillStyle = '#2a1f1a'; ctx.fillRect(0, GROUND, W, H - GROUND);
-  ctx.fillStyle = '#3a2a20';
-  const off3 = s.bg % 40;
-  for (let x = -off3; x < W; x += 40) ctx.fillRect(x, GROUND + 8, 20, 4);
+
+  // Muralhas ao fundo em parallax 0.15 (base em y=340)
+  if (temSprites && SPRITES.isReady('cenario_muralhas_longe')) {
+    const offL = Math.floor(modPos(s.bg * 0.15, 960));
+    SPRITES.drawFrame(ctx, 'cenario_muralhas_longe', 0, -offL, GROUND);
+    SPRITES.drawFrame(ctx, 'cenario_muralhas_longe', 0, -offL + 960, GROUND);
+  } else {
+    const off = (s.bg * 0.2) % 240;
+    ctx.fillStyle = '#3b2a4a';
+    for (let x = -off; x < W + 240; x += 240) {
+      ctx.fillRect(x, GROUND - 110, 240, 110);
+      for (let k = 0; k < 240; k += 30) ctx.fillRect(x + k, GROUND - 122, 15, 12);
+      ctx.fillRect(x + 90, GROUND - 170, 50, 60);
+      ctx.fillRect(x + 85, GROUND - 182, 12, 12);
+      ctx.fillRect(x + 109, GROUND - 182, 12, 12);
+      ctx.fillRect(x + 133, GROUND - 182, 12, 12);
+    }
+  }
+
+  // Muralhas próximas em parallax 0.35 (base em y=340)
+  if (temSprites && SPRITES.isReady('cenario_muralhas_perto')) {
+    const offP = Math.floor(modPos(s.bg * 0.35, 960));
+    SPRITES.drawFrame(ctx, 'cenario_muralhas_perto', 0, -offP, GROUND);
+    SPRITES.drawFrame(ctx, 'cenario_muralhas_perto', 0, -offP + 960, GROUND);
+  } else {
+    const off2 = (s.bg * 0.5) % 320;
+    ctx.fillStyle = '#4a3045';
+    for (let x = -off2; x < W + 320; x += 320) {
+      ctx.fillRect(x, GROUND - 60, 200, 60);
+      for (let k = 0; k < 200; k += 25) ctx.fillRect(x + k, GROUND - 70, 12, 10);
+    }
+  }
+
+  // Chão em tile 64x60 com parallax 1.0 (topo em y=340)
+  if (temSprites && SPRITES.isReady('cenario_chao')) {
+    const offC = Math.floor(modPos(s.bg, 64));
+    for (let x = -offC; x < W + 64; x += 64) {
+      SPRITES.drawFrame(ctx, 'cenario_chao', 0, x, GROUND);
+    }
+  } else {
+    ctx.fillStyle = '#2a1f1a'; ctx.fillRect(0, GROUND, W, H - GROUND);
+    ctx.fillStyle = '#3a2a20';
+    const off3 = s.bg % 40;
+    for (let x = -off3; x < W; x += 40) ctx.fillRect(x, GROUND + 8, 20, 4);
+  }
+
   if (worldMult(s) > 1) {
     ctx.strokeStyle = s.effects.oito_brasas > 0 ? 'rgba(255,120,100,.3)' : 'rgba(255,255,255,.25)';
     ctx.lineWidth = 2; ctx.beginPath();
@@ -51,8 +101,41 @@ function zigzag(x1, y1, x2, y2, n, amp) {
   ctx.lineTo(x2, y2); ctx.stroke();
 }
 
+function escolherSpriteRin(s) {
+  const r = s.rin;
+  if (s.mode === 'start') {
+    const t = animTempoVisual(s);
+    return { key: 'rin_parada', frame: Math.floor(t * 4) % 4 };
+  }
+  if (s.mode === 'over') {
+    return { key: 'rin_gameover', frame: Math.min(5, Math.floor(s.overT * 8)) };
+  }
+  if (r.hurtT >= 0) {
+    const frame = r.hurtT < 0.08 ? 0 : (r.hurtT < 0.165 ? 1 : 2);
+    return { key: 'rin_dano', frame };
+  }
+  if (r.powerT >= 0 && r.onGround && !r.duck) {
+    return { key: 'rin_poder', frame: r.powerT < 0.07 ? 0 : 1 };
+  }
+  if (!r.onGround) {
+    const frame = r.vy < -200 ? 0 : (r.vy > 200 ? 2 : 1);
+    return { key: 'rin_pular', frame };
+  }
+  if (r.duck) {
+    const idx = Math.floor((r.duckT || 0) * 10);
+    const frame = idx < 2 ? idx : 2 + ((idx - 2) % 2);
+    return { key: 'rin_abaixar', frame };
+  }
+  if (r.landT >= 0) {
+    return { key: 'rin_aterrissar', frame: Math.min(1, Math.floor(r.landT * 15)) };
+  }
+  return { key: 'rin_correr', frame: Math.floor(r.runPhase || 0) % 8 };
+}
+
 function drawRin(s) {
   const r = s.rin, e = s.effects, x = r.x + r.dashOff, y = r.y - r.h;
+  const temSprites = typeof SPRITES !== 'undefined';
+
   // aura vermelha das Oito Brasas
   if (e.oito_brasas > 0) {
     const p = 0.35 + Math.sin(s.t * 18) * 0.15;
@@ -81,7 +164,6 @@ function drawRin(s) {
     const piscaAgua = e.prancha_dagua < 0.8 && Math.floor(s.t * 14) % 2 === 0;
     ctx.save();
     if (piscaAgua) ctx.globalAlpha = 0.55;
-    // faixa principal de água atrás e sob os pés
     const grad = ctx.createLinearGradient(x - 78, wy, x + r.w + 22, wy);
     grad.addColorStop(0, 'rgba(47,140,240,0)');
     grad.addColorStop(0.35, 'rgba(47,140,240,0.85)');
@@ -97,7 +179,6 @@ function drawRin(s) {
     ctx.quadraticCurveTo(x + r.w + 26, wy - 10, x + r.w + 18, wy + 5);
     ctx.closePath();
     ctx.fill();
-    // crista de espuma clara
     ctx.strokeStyle = 'rgba(235,250,255,0.95)';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -109,19 +190,28 @@ function drawRin(s) {
     ctx.stroke();
     ctx.restore();
   }
+
   const pisca = r.inv > 0 && Math.floor(s.t * 20) % 2 === 0;
+  const tremorX = s.lockedHP && s.mode === 'play' ? Math.round(Math.sin(s.t * 45)) : 0;
   ctx.save();
   if (pisca) ctx.globalAlpha = 0.25;
   if (e.atravessa > 0) { ctx.shadowColor = '#ffb030'; ctx.shadowBlur = 18; }
   else if (e.oito_brasas > 0) { ctx.shadowColor = '#ff3020'; ctx.shadowBlur = 22; }
   else if (e.prancha_dagua > 0) { ctx.shadowColor = '#2f8cf0'; ctx.shadowBlur = 14; }
-  ctx.fillStyle = e.engasgado > 0 ? '#b8b0a0' : e.oito_brasas > 0 ? '#ffd6cc' : '#f2e6d0';
-  ctx.fillRect(x, y, r.w, r.h);
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = '#c33'; ctx.fillRect(x - 14, y + 8 + Math.sin(s.t * 20) * 3, 18, 6);   // lenço
-  ctx.fillStyle = e.revelar > 0 ? '#d9a0ff' : '#222'; ctx.fillRect(x + r.w - 10, y + 10, 4, 4); // olho (brilha na Vigília de Ferro)
-  ctx.fillStyle = '#6a4a2a'; ctx.fillRect(x - 6, y + r.h * 0.45, 8, 14);                 // bolsa
+  else if (e.revelar > 0) { ctx.shadowColor = '#c48cff'; ctx.shadowBlur = 12; }
+
+  const sel = escolherSpriteRin(s);
+  const desenhouSprite = temSprites && SPRITES.drawFrame(ctx, sel.key, sel.frame, x + r.w / 2 + tremorX, r.y);
+  if (!desenhouSprite) {
+    ctx.fillStyle = e.engasgado > 0 ? '#b8b0a0' : e.oito_brasas > 0 ? '#ffd6cc' : '#f2e6d0';
+    ctx.fillRect(x + tremorX, y, r.w, r.h);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#c33'; ctx.fillRect(x + tremorX - 14, y + 8 + Math.sin(s.t * 20) * 3, 18, 6);
+    ctx.fillStyle = e.revelar > 0 ? '#d9a0ff' : '#222'; ctx.fillRect(x + tremorX + r.w - 10, y + 10, 4, 4);
+    ctx.fillStyle = '#6a4a2a'; ctx.fillRect(x + tremorX - 6, y + r.h * 0.45, 8, 14);
+  }
   ctx.restore();
+
   const kCupula = cupulaSuave(s);
   if (kCupula > 0.01) {
     const cx = x + r.w / 2, cy = y + r.h / 2;
@@ -202,14 +292,29 @@ function efeitoAtivo(s, id) {
 
 function drawButtons(s) {
   const maxW = BR * 1.78;
+  const temSprites = typeof SPRITES !== 'undefined';
+
   for (const b of BTNS) {
     const ok = pronto(s, b.id);
+    const iconKey = temSprites && SPRITES.powerIcons ? SPRITES.powerIcons[b.id] : null;
+    const temIcone = Boolean(iconKey && SPRITES.isReady(iconKey));
+
     ctx.save();
-    ctx.globalAlpha = ok ? 0.9 : 0.4;
-    ctx.fillStyle = b.cor; ctx.beginPath(); ctx.arc(b.x, b.y, BR, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = 1;
+    if (temIcone) {
+      // Base circular preserva a área visual de toque (BR = 42) sob o ícone 64x64 em 1:1
+      ctx.globalAlpha = ok ? 0.55 : 0.25;
+      ctx.fillStyle = b.cor; ctx.beginPath(); ctx.arc(b.x, b.y, BR, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = ok ? 1 : 0.42;
+      SPRITES.drawFrame(ctx, iconKey, 0, b.x, b.y);
+      ctx.globalAlpha = 1;
+    } else {
+      ctx.globalAlpha = ok ? 0.9 : 0.4;
+      ctx.fillStyle = b.cor; ctx.beginPath(); ctx.arc(b.x, b.y, BR, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
     if (b.id === 'turbina' && s.cd.turbina > 0) {
-      ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.beginPath(); ctx.moveTo(b.x, b.y);
+      ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); ctx.moveTo(b.x, b.y);
       ctx.arc(b.x, b.y, BR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (s.cd.turbina / BAL.turbinaCd));
       ctx.closePath(); ctx.fill();
     }
@@ -234,26 +339,37 @@ function drawButtons(s) {
       ctx.strokeStyle = `rgba(255,95,165,${p})`; ctx.lineWidth = 4; ctx.beginPath();
       ctx.arc(b.x, b.y, BR + 6, 0, Math.PI * 2); ctx.stroke();
     }
-    ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
-    if (b.nome.includes(' ') || b.nome.includes('-')) {
-      let l1, l2;
-      if (b.nome.includes(' ')) {
-        const partes = b.nome.split(' ');
-        l1 = partes[0];
-        l2 = partes.slice(1).join(' ');
-      } else {
-        const i = b.nome.indexOf('-');
-        l1 = b.nome.slice(0, i + 1);
-        l2 = b.nome.slice(i + 1);
-      }
-      ctx.font = 'bold 11px sans-serif';
-      ctx.fillText(l1, b.x, b.y - 10, maxW);
-      ctx.fillText(l2, b.x, b.y + 3, maxW);
-      ctx.font = '11px sans-serif';
-      ctx.fillText(b.custo + ' eco', b.x, b.y + 18, maxW);
+
+    if (temIcone) {
+      // Etiqueta compacta de custo de Eco na base do botão sem obstruir o ícone
+      ctx.fillStyle = 'rgba(18,12,28,.82)';
+      ctx.fillRect(Math.round(b.x - 16), Math.round(b.y + 22), 32, 14);
+      ctx.fillStyle = ok ? '#f4ebd0' : '#a8a0b0';
+      ctx.font = 'bold 11px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(b.custo), b.x, b.y + 33);
     } else {
-      ctx.font = 'bold 12px sans-serif'; ctx.fillText(b.nome, b.x, b.y + 1, maxW);
-      ctx.font = '11px sans-serif'; ctx.fillText(b.custo + ' eco', b.x, b.y + 16, maxW);
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+      if (b.nome.includes(' ') || b.nome.includes('-')) {
+        let l1, l2;
+        if (b.nome.includes(' ')) {
+          const partes = b.nome.split(' ');
+          l1 = partes[0];
+          l2 = partes.slice(1).join(' ');
+        } else {
+          const i = b.nome.indexOf('-');
+          l1 = b.nome.slice(0, i + 1);
+          l2 = b.nome.slice(i + 1);
+        }
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(l1, b.x, b.y - 10, maxW);
+        ctx.fillText(l2, b.x, b.y + 3, maxW);
+        ctx.font = '11px sans-serif';
+        ctx.fillText(b.custo + ' eco', b.x, b.y + 18, maxW);
+      } else {
+        ctx.font = 'bold 12px sans-serif'; ctx.fillText(b.nome, b.x, b.y + 1, maxW);
+        ctx.font = '11px sans-serif'; ctx.fillText(b.custo + ' eco', b.x, b.y + 16, maxW);
+      }
     }
     ctx.restore();
   }
@@ -348,14 +464,13 @@ function drawMuteButton() {
   ctx.restore();
 }
 
-function draw() {
-  const s = state;
-  drawBg(s);
-  ctx.fillStyle = '#7ff';
-  for (const o of s.orbs) { ctx.beginPath(); ctx.arc(o.x, o.y + Math.sin(s.t * 6 + o.x * 0.02) * 4, 9, 0, Math.PI * 2); ctx.fill(); }
-  for (const o of s.obs) {
-    ctx.save(); if (o.ghost) ctx.globalAlpha = 0.35;
-    if (o.tipo === 'colosso_bloco') {
+function drawObstacle(s, o) {
+  const temSprites = typeof SPRITES !== 'undefined';
+  const tObs = s.t + (o.animOff || 0);
+  const cx = o.x + o.w / 2;
+
+  if (o.tipo === 'colosso_bloco') {
+    if (!temSprites || !SPRITES.drawFrame(ctx, 'obstaculo_muralha', 0, cx, o.y + o.h)) {
       ctx.fillStyle = '#5c4a60'; ctx.fillRect(o.x, o.y, o.w, o.h);
       ctx.fillStyle = '#8b7490'; ctx.fillRect(o.x, o.y, o.w, 6);
       ctx.strokeStyle = '#ff6aa8'; ctx.lineWidth = 2;
@@ -363,50 +478,158 @@ function draw() {
       ctx.moveTo(o.x + 8, o.y + 8); ctx.lineTo(o.x + o.w - 10, o.y + o.h - 10);
       ctx.moveTo(o.x + o.w - 12, o.y + 10); ctx.lineTo(o.x + 12, o.y + o.h - 12);
       ctx.stroke();
-    } else if (o.tipo === 'colosso_pata') {
-      ctx.fillStyle = '#243547'; ctx.fillRect(o.x, o.y, o.w, o.h);
-      ctx.fillStyle = '#5e7e99'; ctx.fillRect(o.x, o.y, o.w, 5);
-      ctx.fillStyle = '#ff6aa8'; ctx.fillRect(o.x + 4, o.y + o.h / 2 - 3, 8, 6);
-    } else if (o.fly) {
-      ctx.fillStyle = '#1b0f26'; ctx.fillRect(o.x, o.y, o.w, o.h);
-      ctx.fillStyle = '#c4f'; ctx.fillRect(o.x + 6, o.y + 12, 6, 6);
-    } else if (o.tipo === 'buraco') {
-      const gp = ctx.createLinearGradient(0, GROUND, 0, H);
-      gp.addColorStop(0, '#180e24'); gp.addColorStop(1, '#08040d');
-      ctx.fillStyle = gp;
-      ctx.fillRect(o.x, GROUND, o.w, H - GROUND);
-      // bordas destacadas do fosso para leitura rápida
-      ctx.fillStyle = '#5a4236';
-      ctx.fillRect(o.x - 2, GROUND - 2, 5, 10);
-      ctx.fillRect(o.x + o.w - 3, GROUND - 2, 5, 10);
-      ctx.fillStyle = '#ff4d6d';
-      ctx.fillRect(o.x, GROUND - 1, o.w, 3);
-    } else if (o.tipo === 'espinhos') {
-      ctx.fillStyle = '#3b3240';
-      ctx.fillRect(o.x, GROUND - 5, o.w, 5);
-      const n = Math.max(3, Math.round(o.w / 13));
-      const sw = o.w / n;
-      for (let i = 0; i < n; i++) {
-        const sx = o.x + i * sw;
-        ctx.fillStyle = '#7e7388';
-        ctx.beginPath();
-        ctx.moveTo(sx + 1, GROUND - 4);
-        ctx.lineTo(sx + sw / 2, o.y);
-        ctx.lineTo(sx + sw - 1, GROUND - 4);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#ff4d6d';
-        ctx.beginPath();
-        ctx.moveTo(sx + sw / 2 - 2.5, o.y + 6);
-        ctx.lineTo(sx + sw / 2, o.y);
-        ctx.lineTo(sx + sw / 2 + 2.5, o.y + 6);
-        ctx.closePath();
-        ctx.fill();
-      }
-    } else {
-      ctx.fillStyle = '#5a3a2a'; ctx.fillRect(o.x, o.y, o.w, o.h);
-      ctx.fillStyle = '#8a5a3a'; ctx.fillRect(o.x, o.y, o.w, 6);
     }
+    return;
+  }
+
+  if (o.tipo === 'colosso_pata') {
+    // Sem sprite dedicado no manifest v1: mantém fallback vetorial
+    ctx.fillStyle = '#243547'; ctx.fillRect(o.x, o.y, o.w, o.h);
+    ctx.fillStyle = '#5e7e99'; ctx.fillRect(o.x, o.y, o.w, 5);
+    ctx.fillStyle = '#ff6aa8'; ctx.fillRect(o.x + 4, o.y + o.h / 2 - 3, 8, 6);
+    return;
+  }
+
+  if (o.fly) {
+    if (o.visual === 'viga' && temSprites && SPRITES.drawFrame(ctx, 'obstaculo_viga', Math.floor(tObs * 6) % 3, cx, GROUND)) {
+      return;
+    }
+    if (temSprites && SPRITES.drawFrame(ctx, 'obstaculo_mariposa', Math.floor(tObs * 10) % 4, cx, o.y + o.h / 2)) {
+      return;
+    }
+    ctx.fillStyle = '#1b0f26'; ctx.fillRect(o.x, o.y, o.w, o.h);
+    ctx.fillStyle = '#c4f'; ctx.fillRect(o.x + 6, o.y + 12, 6, 6);
+    return;
+  }
+
+  if (o.tipo === 'buraco') {
+    if (temSprites && SPRITES.isReady('obstaculo_fosso')) {
+      const frame = Math.floor(tObs * 4) % 2;
+      const topY = GROUND - 6;
+      if (o.w > 64) {
+        const rx = Math.round(o.x);
+        const rw = Math.round(o.w);
+        ctx.fillStyle = '#2A1F3D';
+        ctx.fillRect(rx + 32, GROUND, rw - 64, H - GROUND);
+        ctx.fillStyle = '#FF4D6D';
+        ctx.fillRect(rx + 32, GROUND, rw - 64, 1);
+        SPRITES.drawSlice(ctx, 'obstaculo_fosso', frame, 0, 32, rx, topY);
+        SPRITES.drawSlice(ctx, 'obstaculo_fosso', frame, 32, 32, rx + rw - 32, topY);
+      } else {
+        SPRITES.drawFrame(ctx, 'obstaculo_fosso', frame, cx, GROUND);
+      }
+      return;
+    }
+    const gp = ctx.createLinearGradient(0, GROUND, 0, H);
+    gp.addColorStop(0, '#180e24'); gp.addColorStop(1, '#08040d');
+    ctx.fillStyle = gp;
+    ctx.fillRect(o.x, GROUND, o.w, H - GROUND);
+    ctx.fillStyle = '#5a4236';
+    ctx.fillRect(o.x - 2, GROUND - 2, 5, 10);
+    ctx.fillRect(o.x + o.w - 3, GROUND - 2, 5, 10);
+    ctx.fillStyle = '#ff4d6d';
+    ctx.fillRect(o.x, GROUND - 1, o.w, 3);
+    return;
+  }
+
+  if (o.tipo === 'espinhos') {
+    if (temSprites && SPRITES.isReady('obstaculo_estacas')) {
+      const frame = Math.floor(tObs * 2) % 2;
+      if (o.w <= 56) {
+        SPRITES.drawFrame(ctx, 'obstaculo_estacas', frame, cx, GROUND);
+      } else {
+        SPRITES.drawFrame(ctx, 'obstaculo_estacas', frame, o.x + 24, GROUND);
+        SPRITES.drawFrame(ctx, 'obstaculo_estacas', frame, o.x + o.w - 24, GROUND);
+      }
+      return;
+    }
+    ctx.fillStyle = '#3b3240';
+    ctx.fillRect(o.x, GROUND - 5, o.w, 5);
+    const n = Math.max(3, Math.round(o.w / 13));
+    const sw = o.w / n;
+    for (let i = 0; i < n; i++) {
+      const sx = o.x + i * sw;
+      ctx.fillStyle = '#7e7388';
+      ctx.beginPath();
+      ctx.moveTo(sx + 1, GROUND - 4);
+      ctx.lineTo(sx + sw / 2, o.y);
+      ctx.lineTo(sx + sw - 1, GROUND - 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ff4d6d';
+      ctx.beginPath();
+      ctx.moveTo(sx + sw / 2 - 2.5, o.y + 6);
+      ctx.lineTo(sx + sw / 2, o.y);
+      ctx.lineTo(sx + sw / 2 + 2.5, o.y + 6);
+      ctx.closePath();
+      ctx.fill();
+    }
+    return;
+  }
+
+  // Obstáculo de chão (muralha, carroça, lesma ou sapo) mantendo hitbox lógica
+  if (temSprites) {
+    const v = o.visual || 'muralha';
+    let key = 'obstaculo_muralha';
+    let frame = 0;
+    if (v === 'carroca') {
+      key = 'obstaculo_carroca';
+      frame = Math.floor(tObs * 6) % 2;
+    } else if (v === 'lesma') {
+      key = 'obstaculo_lesma';
+      frame = Math.floor(tObs * 8) % 4;
+    } else if (v === 'sapo') {
+      key = 'obstaculo_sapo';
+      const ciclo = Math.floor(tObs * 10) % 10;
+      frame = ciclo < 6 ? ciclo : 0;
+    }
+    if (SPRITES.drawFrame(ctx, key, frame, cx, o.y + o.h)) {
+      return;
+    }
+  }
+  ctx.fillStyle = '#5a3a2a'; ctx.fillRect(o.x, o.y, o.w, o.h);
+  ctx.fillStyle = '#8a5a3a'; ctx.fillRect(o.x, o.y, o.w, 6);
+}
+
+function drawMare(s) {
+  const temSprites = typeof SPRITES !== 'undefined';
+  if (temSprites && SPRITES.isReady('cenario_mare')) {
+    const t = animTempoVisual(s);
+    const frame = Math.floor(t * 6) % 4;
+    let mareX;
+    if (s.mode === 'over') {
+      mareX = Math.min(-16, -110 + s.overT * 130);
+    } else {
+      const perigo = s.lockedHP ? 1 : Math.max(0, Math.min(1, 1 - s.hp / HP_MAX));
+      mareX = -118 + perigo * 36;
+    }
+    SPRITES.drawFrame(ctx, 'cenario_mare', frame, mareX, H);
+    return;
+  }
+  ctx.fillStyle = 'rgba(30,0,40,0.85)'; ctx.beginPath(); ctx.moveTo(0, 0);
+  for (let y = 0; y <= H; y += 20) ctx.lineTo(40 + Math.sin(y * 0.05 + s.t * 4) * 14, y);
+  ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+}
+
+function draw() {
+  const s = state;
+  const temSprites = typeof SPRITES !== 'undefined';
+  ctx.imageSmoothingEnabled = false;
+  drawBg(s);
+
+  // Orbes de Eco
+  for (let i = 0; i < s.orbs.length; i++) {
+    const o = s.orbs[i];
+    const oy = o.y + Math.sin(s.t * 6 + o.x * 0.02) * 4;
+    if (!temSprites || !SPRITES.drawFrame(ctx, 'orbe_eco', (Math.floor(s.t * 10) + i) % 6, o.x, oy)) {
+      ctx.fillStyle = '#7ff';
+      ctx.beginPath(); ctx.arc(o.x, oy, 9, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  for (const o of s.obs) {
+    ctx.save(); if (o.ghost) ctx.globalAlpha = 0.35;
+    drawObstacle(s, o);
     const kCupulaObs = cupulaSuave(s);
     if (kCupulaObs > 0.01 && cupulaFatorLocal(s, o.x + o.w / 2, o.y + o.h / 2) < 0.99) {
       ctx.strokeStyle = `rgba(140,235,255,${0.55 * kCupulaObs})`;
@@ -415,11 +638,21 @@ function draw() {
     }
     ctx.restore();
   }
+
   if (typeof drawColosso === 'function') drawColosso(s);
   drawRin(s);
+
   for (const f of s.fx) {
     const a = Math.max(0, 1 - f.t / f.life);
-    if (f.type === 'ring') {
+    if (f.type === 'sprite_fx') {
+      if (temSprites) {
+        const entry = SPRITES.get(f.sprite);
+        if (entry && entry.ready) {
+          const frame = Math.min(entry.spec.quadros - 1, Math.floor(f.t * (entry.spec.fps || 20)));
+          SPRITES.drawFrame(ctx, f.sprite, frame, f.x, f.y);
+        }
+      }
+    } else if (f.type === 'ring') {
       ctx.strokeStyle = `rgba(255,170,60,${a})`; ctx.lineWidth = 8;
       ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.stroke();
     } else if (f.type === 'feixe_colosso') {
@@ -443,10 +676,7 @@ function draw() {
     }
   }
   drawVigilia(s);
-  // Maré Sombria
-  ctx.fillStyle = 'rgba(30,0,40,0.85)'; ctx.beginPath(); ctx.moveTo(0, 0);
-  for (let y = 0; y <= H; y += 20) ctx.lineTo(40 + Math.sin(y * 0.05 + s.t * 4) * 14, y);
-  ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+  drawMare(s);
   drawHUD(s);
   if (s.mode === 'play') drawButtons(s);
   if (s.mode !== 'play' || s.paused) {

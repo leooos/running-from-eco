@@ -1,1 +1,29 @@
-{"name":"Rin – A Mensageira","short_name":"Rin","start_url":"./","display":"fullscreen","orientation":"landscape","background_color":"#111111","theme_color":"#2b1d3a","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
+{
+  "name": "Rin – A Mensageira",
+  "short_name": "Rin",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#111111",
+  "theme_color": "#2b1d3a",
+  "icons": [
+    {
+      "src": "assets/icones/app_icone_192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icones/app_icone_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

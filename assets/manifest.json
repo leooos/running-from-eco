@@ -1,6 +1,6 @@
 {
  "jogo": "Rin, a Mensageira",
- "versao_arte": "1.0-proposta",
+ "versao_arte": "1.0",
  "resolucao_logica": [
   960,
   400
@@ -10,7 +10,7 @@
  "layout": "cada PNG é uma faixa horizontal: quadro i em x = i * largura_do_quadro, y = 0",
  "pivo": "ponto do quadro que fica na posição do objeto (x, y). Ex.: Rin desenhada em (x - 16, y - 48) com y = chão",
  "colisao": "[x, y, largura, altura] em coordenadas do quadro; sugestão, menor que o desenho",
- "status": "proposta aguardando aprovação do Leonardo",
+ "status": "aprovada pelo Leonardo e integrada ao jogo",
  "arquivos": [
   {
    "arquivo": "assets/rin/rin_correr.png",
