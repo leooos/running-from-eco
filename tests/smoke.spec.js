@@ -36,14 +36,14 @@ test.describe('Smoke da base e poderes da v2 (servidor local)', () => {
       expect(present, `global window.${name} deve existir`).toBe(true);
     }
     expect(info.powerIds).toEqual([
-      'explosao',
-      'furia',
-      'infinito',
-      'motor',
-      'motorForte',
+      'cupula_instante',
+      'estrondo',
+      'oito_brasas',
+      'passo_relampago',
       'prancha_dagua',
-      'raio',
-      'visao'
+      'turbina',
+      'turbina_forte',
+      'vigilia_ferro'
     ]);
   });
 
@@ -112,14 +112,14 @@ test.describe('Smoke da base e poderes da v2 (servidor local)', () => {
     expect(res.alturaNormal).toBe(56);
   });
 
-  test('Explosão: segundo pulo no ar, destrói obstáculos no raio e limita a 1 uso por salto', async ({ gamePage }) => {
+  test('Estrondo: segundo pulo no ar, destrói obstáculos no raio e limita a 1 uso por salto', async ({ gamePage }) => {
     const res = await gamePage.evaluate(() => {
       window.reset();
       window.state.next = 99999;
       window.state.eco = 100;
 
       // Não pode ativar no chão
-      const usoNoChao = window.usePower('explosao');
+      const usoNoChao = window.usePower('estrondo');
 
       // Pula para ficar no ar
       pressJump();
@@ -133,15 +133,15 @@ test.describe('Smoke da base e poderes da v2 (servidor local)', () => {
 
       const ecoAntes = window.state.eco;
       const scoreAntes = window.state.score;
-      const usoNoAr = window.usePower('explosao');
+      const usoNoAr = window.usePower('estrondo');
       const ecoDepois = window.state.eco;
-      const vyExplosao = r.vy;
+      const vyEstrondo = r.vy;
       const scoreDepois = window.state.score;
       const pertoDestruido = Boolean(obsPerto.dead);
       const longeIntacto = !obsLonge.dead;
 
-      // Segunda Explosão no mesmo salto deve falhar
-      const segundoUsoNoAr = window.usePower('explosao');
+      // Segundo Estrondo no mesmo salto deve falhar
+      const segundoUsoNoAr = window.usePower('estrondo');
 
       // Aterrissa e confirma que libera de novo no próximo salto
       window.state.obs = [];
@@ -153,13 +153,13 @@ test.describe('Smoke da base e poderes da v2 (servidor local)', () => {
       pressJump();
       window.update(STEP);
       window.state.eco = 100;
-      const usoNoProximoSalto = window.usePower('explosao');
+      const usoNoProximoSalto = window.usePower('estrondo');
 
       return {
         usoNoChao,
         usoNoAr,
         ecoGasto: Math.round(ecoAntes - ecoDepois),
-        vyExplosao,
+        vyEstrondo,
         scoreGanho: Math.round(scoreDepois - scoreAntes),
         pertoDestruido,
         longeIntacto,
@@ -172,7 +172,7 @@ test.describe('Smoke da base e poderes da v2 (servidor local)', () => {
     expect(res.usoNoChao).toBe(false);
     expect(res.usoNoAr).toBe(true);
     expect(res.ecoGasto).toBe(35);
-    expect(res.vyExplosao).toBe(-760);
+    expect(res.vyEstrondo).toBe(-760);
     expect(res.scoreGanho).toBe(50);
     expect(res.pertoDestruido).toBe(true);
     expect(res.longeIntacto).toBe(true);
@@ -181,21 +181,21 @@ test.describe('Smoke da base e poderes da v2 (servidor local)', () => {
     expect(res.usoNoProximoSalto).toBe(true);
   });
 
-  test('Motor rápido: dash 0,25 s com mundo 1,8×, quebra obstáculo sem dano e respeita cooldown de 1,2 s', async ({ gamePage }) => {
+  test('Turbina rápida: dash 0,25 s com mundo 1,8×, quebra obstáculo sem dano e respeita cooldown de 1,2 s', async ({ gamePage }) => {
     const res = await gamePage.evaluate(() => {
       window.reset();
       window.state.next = 99999;
       window.state.eco = 60;
 
       const ecoAntes = window.state.eco;
-      const ativou = window.usePower('motor');
+      const ativou = window.usePower('turbina');
       const ecoDepois = window.state.eco;
       const mult = window.worldMult(window.state);
       const dashDur = window.state.effects.dash;
-      const cdIni = window.state.cd.motor;
+      const cdIni = window.state.cd.turbina;
 
       // Bloqueado durante cooldown
-      const duranteCd = window.usePower('motor');
+      const duranteCd = window.usePower('turbina');
 
       // Colisão durante dash quebra obstáculo sem dano
       const obs = { x: window.state.rin.x + 50, y: GROUND - 50, w: 30, h: 50 };
@@ -208,9 +208,9 @@ test.describe('Smoke da base e poderes da v2 (servidor local)', () => {
       window.state.obs = [];
       for (let i = 0; i < 160; i++) window.update(STEP);
       const dashExpirado = window.state.effects.dash;
-      const cdExpirado = window.state.cd.motor;
+      const cdExpirado = window.state.cd.turbina;
       const multNormal = window.worldMult(window.state);
-      const reativou = window.usePower('motor');
+      const reativou = window.usePower('turbina');
 
       return {
         ativou,
@@ -242,20 +242,20 @@ test.describe('Smoke da base e poderes da v2 (servidor local)', () => {
     expect(res.reativou).toBe(true);
   });
 
-  test('Motor forte: segurar 0,5 s atravessa por 3 s com mundo 1,6× e depois engasga 4 s', async ({ gamePage }) => {
+  test('Turbina forte: segurar 0,5 s atravessa por 3 s com mundo 1,6× e depois engasga 4 s', async ({ gamePage }) => {
     const res = await gamePage.evaluate(() => {
       window.reset();
       window.state.next = 99999;
       window.state.eco = 80;
 
-      motorPress();
-      // 0,55 s segurando dispara Motor forte automaticamente
+      turbinaPress();
+      // 0,55 s segurando dispara Turbina forte automaticamente
       for (let i = 0; i < 66; i++) window.update(STEP);
-      motorRelease();
+      turbinaRelease();
 
       const ativouAtravessa = window.state.effects.atravessa > 2.5;
       const multDurante = window.worldMult(window.state);
-      const motorForteFlag = window.state.motorForteAtivo;
+      const turbinaForteFlag = window.state.turbinaForteAtivo;
 
       // Quebra obstáculo durante atravessa sem dano
       const obs = { x: window.state.rin.x + 80, y: GROUND - 50, w: 30, h: 50 };
@@ -264,7 +264,7 @@ test.describe('Smoke da base e poderes da v2 (servidor local)', () => {
       const obsQuebrado = Boolean(obs.dead);
       const hpDurante = window.state.hp;
 
-      // Avança até terminar os 3 s do Motor forte
+      // Avança até terminar os 3 s da Turbina forte
       window.state.obs = [];
       for (let i = 0; i < 360; i++) window.update(STEP);
       const atravessaFim = window.state.effects.atravessa;
@@ -274,7 +274,7 @@ test.describe('Smoke da base e poderes da v2 (servidor local)', () => {
       return {
         ativouAtravessa,
         multDurante,
-        motorForteFlag,
+        turbinaForteFlag,
         obsQuebrado,
         hpDurante,
         atravessaFim,
@@ -285,7 +285,7 @@ test.describe('Smoke da base e poderes da v2 (servidor local)', () => {
 
     expect(res.ativouAtravessa).toBe(true);
     expect(res.multDurante).toBeCloseTo(1.6, 5);
-    expect(res.motorForteFlag).toBe(true);
+    expect(res.turbinaForteFlag).toBe(true);
     expect(res.obsQuebrado).toBe(true);
     expect(res.hpDurante).toBe(100);
     expect(res.atravessaFim).toBe(0);
@@ -293,14 +293,14 @@ test.describe('Smoke da base e poderes da v2 (servidor local)', () => {
     expect(res.multApos).toBe(1);
   });
 
-  test('Infinito: escudo de 4 s absorve colisões e após expirar volta a sofrer dano', async ({ gamePage }) => {
+  test('Cúpula do Instante: escudo de 4 s absorve colisões e após expirar volta a sofrer dano', async ({ gamePage }) => {
     const res = await gamePage.evaluate(() => {
       window.reset();
       window.state.next = 99999;
       window.state.eco = 50;
 
       const ecoAntes = window.state.eco;
-      const ativou = window.usePower('infinito');
+      const ativou = window.usePower('cupula_instante');
       const ecoDepois = window.state.eco;
       const escudoIni = window.state.effects.escudo;
 
@@ -467,8 +467,8 @@ test.describe('Smoke da base e poderes da v2 (servidor local)', () => {
       window.state.eco = 100;
     });
     await gamePage.keyboard.press('KeyG');
-    const aposRaio = await gamePage.evaluate(() => window.state.effects.autoDesvio);
-    expect(aposRaio).toBeGreaterThan(3);
+    const aposPassoRelampago = await gamePage.evaluate(() => window.state.effects.autoDesvio);
+    expect(aposPassoRelampago).toBeGreaterThan(3);
 
     // Dano normal: -34 HP + 1 s invulnerável; impacto durante invul não fere; golpes seguintes reduzem HP até game over
     const danoRes = await gamePage.evaluate(() => {

@@ -2,8 +2,8 @@
 
 const { test, expect, logicalToClient, dispatchCanvasPointer } = require('./fixtures');
 
-test.describe("Dash d'água (prancha_dagua) — poder, obstáculos, engasgo, teclado e toque", () => {
-  test("01. Dash d'água: registro em POWERS, nome aprovado, custo de Eco, duração e bloqueio enquanto ativo", async ({ gamePage }) => {
+test.describe("Prancha d'Água (prancha_dagua) — poder, obstáculos, engasgo, teclado e toque", () => {
+  test("01. Prancha d'Água: registro em POWERS, nome aprovado, custo de Eco, duração e bloqueio enquanto ativo", async ({ gamePage }) => {
     const res = await gamePage.evaluate(() => {
       window.reset();
       window.state.next = 99999;
@@ -47,7 +47,7 @@ test.describe("Dash d'água (prancha_dagua) — poder, obstáculos, engasgo, tec
       };
     });
 
-    expect(res.nome).toBe("Dash d'água");
+    expect(res.nome).toBe("Prancha d'Água");
     expect(res.custo).toBeGreaterThan(0);
     expect(res.duracao).toBeGreaterThan(0);
     expect(res.semEco).toBe(false);
@@ -59,7 +59,7 @@ test.describe("Dash d'água (prancha_dagua) — poder, obstáculos, engasgo, tec
     expect(res.reativouDepois).toBe(true);
   });
 
-  test("02. Caminho feliz: com Dash d'água ativo, Rin atravessa buraco sem sofrer dano", async ({ gamePage }) => {
+  test("02. Caminho feliz: com Prancha d'Água ativo, Rin atravessa buraco sem sofrer dano", async ({ gamePage }) => {
     const res = await gamePage.evaluate(() => {
       window.reset();
       window.state.next = 99999;
@@ -94,7 +94,7 @@ test.describe("Dash d'água (prancha_dagua) — poder, obstáculos, engasgo, tec
     expect(res.dead).toBe(false);
   });
 
-  test("03. Caminho feliz: com Dash d'água ativo, Rin atravessa espinhos sem sofrer dano", async ({ gamePage }) => {
+  test("03. Caminho feliz: com Prancha d'Água ativo, Rin atravessa espinhos sem sofrer dano", async ({ gamePage }) => {
     const res = await gamePage.evaluate(() => {
       window.reset();
       window.state.next = 99999;
@@ -127,7 +127,7 @@ test.describe("Dash d'água (prancha_dagua) — poder, obstáculos, engasgo, tec
     expect(res.passed).toBe(true);
   });
 
-  test("04. Sem Dash d'água, buraco e espinhos causam dano e derrubam a Rin com vida em 1%", async ({ gamePage }) => {
+  test("04. Sem Prancha d'Água, buraco e espinhos causam dano e derrubam a Rin com vida em 1%", async ({ gamePage }) => {
     const res = await gamePage.evaluate(() => {
       // Dano em buraco sem poder
       window.reset();
@@ -176,7 +176,7 @@ test.describe("Dash d'água (prancha_dagua) — poder, obstáculos, engasgo, tec
     expect(res.hpFatal).toBe(0);
   });
 
-  test("05. Dash d'água não anula dano de obstáculos comuns de chão nem voadores", async ({ gamePage }) => {
+  test("05. Prancha d'Água não anula dano de obstáculos comuns de chão nem voadores", async ({ gamePage }) => {
     const res = await gamePage.evaluate(() => {
       window.reset();
       window.state.next = 99999;
@@ -203,12 +203,12 @@ test.describe("Dash d'água (prancha_dagua) — poder, obstáculos, engasgo, tec
     expect(res.hpAposVoador).toBeLessThan(100);
   });
 
-  test("06. Engasgo do Motor forte bloqueia Dash d'água via API, teclado e toque até expirar", async ({ gamePage }) => {
+  test("06. Engasgo da Turbina forte bloqueia Prancha d'Água via API, teclado e toque até expirar", async ({ gamePage }) => {
     await gamePage.evaluate(() => {
       window.reset();
       window.state.next = 99999;
       window.state.eco = 80;
-      window.usePower('motorForte');
+      window.usePower('turbina_forte');
       // Avança 3,05 s para entrar nos 4 s de engasgo
       for (let i = 0; i < 366; i++) window.update(STEP);
       window.state.eco = 100;
@@ -254,7 +254,7 @@ test.describe("Dash d'água (prancha_dagua) — poder, obstáculos, engasgo, tec
     expect(aposEngasgo.ativo).toBeCloseTo(3.5, 5);
   });
 
-  test("07. Atalhos de teclado (D e N) ativam o Dash d'água", async ({ gamePage }) => {
+  test("07. Atalhos de teclado (D e N) ativam a Prancha d'Água", async ({ gamePage }) => {
     await gamePage.evaluate(() => {
       window.reset();
       window.state.obs = [];
@@ -286,7 +286,7 @@ test.describe("Dash d'água (prancha_dagua) — poder, obstáculos, engasgo, tec
     expect(aposN.eco).toBeLessThanOrEqual(76);
   });
 
-  test("08. Toque no botão Dash d'água funciona, respeita o layout em L sem sobreposição e preserva a zona de abaixar", async ({ gamePage }) => {
+  test("08. Toque no botão Prancha d'Água funciona, respeita o layout em L sem sobreposição e preserva a zona de abaixar", async ({ gamePage }) => {
     const layout = await gamePage.evaluate(() => {
       const btnAgua = BTNS.find(b => b.id === 'prancha_dagua');
       let minDist = Infinity;
@@ -311,7 +311,7 @@ test.describe("Dash d'água (prancha_dagua) — poder, obstáculos, engasgo, tec
     expect(layout.minDist).toBeGreaterThan(layout.br * 2);
     expect(layout.dentroMetadeDireita).toBe(true);
 
-    // Zona de abaixar na metade direita acima dos botões não aciona Dash d'água
+    // Zona de abaixar na metade direita acima dos botões não aciona Prancha d'Água
     await gamePage.evaluate(() => {
       window.reset();
       window.state.obs = [];
@@ -334,7 +334,7 @@ test.describe("Dash d'água (prancha_dagua) — poder, obstáculos, engasgo, tec
     expect(duckSemPoder.prancha).toBe(0);
     expect(duckSemPoder.eco).toBeGreaterThanOrEqual(99);
 
-    // Multitouch: dedo 2 toca o botão Dash d'água enquanto dedo 1 segura abaixar
+    // Multitouch: dedo 2 toca o botão Prancha d'Água enquanto dedo 1 segura abaixar
     await dispatchCanvasPointer(gamePage, 'pointerdown', layout.btnAgua.x, layout.btnAgua.y, 2);
     await dispatchCanvasPointer(gamePage, 'pointerup', layout.btnAgua.x, layout.btnAgua.y, 2);
     await dispatchCanvasPointer(gamePage, 'pointerup', 550, 180, 1);
@@ -370,10 +370,10 @@ test.describe("Dash d'água (prancha_dagua) — poder, obstáculos, engasgo, tec
         else tipos.chao++;
       }
 
-      // Renderiza cenário com todos os tipos + Dash d'água + Visão
+      // Renderiza cenário com todos os tipos + Prancha d'Água + Vigília de Ferro
       window.state.eco = 100;
       window.usePower('prancha_dagua');
-      window.usePower('visao');
+      window.usePower('vigilia_ferro');
       window.state.obs = [
         { x: 240, y: GROUND - 8, w: 72, h: H - GROUND + 8, tipo: 'buraco' },
         { x: 420, y: GROUND - 22, w: 64, h: 22, tipo: 'espinhos' },

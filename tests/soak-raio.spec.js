@@ -2,15 +2,15 @@
 
 const { test, expect } = require('./fixtures');
 
-test.describe('Soak do Raio em velocidade alta (60–90 s simulados)', () => {
-  test('mantém Rin viva por 75 s em velocidade máxima com Raio ativo, sem dano nem vazamento de entidades', async ({ gamePage }) => {
+test.describe('Soak do Passo-Relâmpago em velocidade alta (60–90 s simulados)', () => {
+  test('mantém Rin viva por 75 s em velocidade máxima com Passo-Relâmpago ativo, sem dano nem vazamento de entidades', async ({ gamePage }) => {
     const res = await gamePage.evaluate(() => {
       window.reset();
       window.state.speed = BAL.velMax;
       // Garante pontuação > 150 desde o início para spawnar obstáculos de chão e voadores
       window.state.score = 200;
       window.state.eco = 100;
-      window.usePower('raio');
+      window.usePower('passo_relampago');
 
       const duracaoSegundos = 75;
       const totalPassos = duracaoSegundos * 120;
@@ -25,9 +25,9 @@ test.describe('Soak do Raio em velocidade alta (60–90 s simulados)', () => {
       let viuChao = false;
 
       for (let i = 0; i < totalPassos; i++) {
-        // Renova o Raio continuamente para o teste de soak em velocidade alta
+        // Renova o Passo-Relâmpago continuamente para o teste de soak em velocidade alta
         if (window.state.effects.autoDesvio < 1.0) {
-          window.state.effects.autoDesvio = BAL.raioDur;
+          window.state.effects.autoDesvio = BAL.passo_relampagoDur;
         }
 
         window.update(STEP);

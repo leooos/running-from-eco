@@ -8,20 +8,20 @@ const GRAV = 2600;
 const JUMP_V = -820;
 const ECO_MAX = 100;
 const HP_MAX = 100;
-const SPAWN_X = W + 600; // obstáculos nascem fora da tela (a Visão os revela antes)
+const SPAWN_X = W + 600; // obstáculos nascem fora da tela (a Vigília de Ferro os revela antes)
 const STEP = 1 / 120;
 
 const BAL = {
   dano: 34, invulDano: 1.0, regenVida: 2,
   ecoRegen: 2.5, ecoPassar: 4, ecoQuase: 8, ecoOrbe: 12,
   velIni: 360, velMax: 900, velAcel: 7,
-  explosaoCusto: 35,
-  motorCusto: 15, motorDash: 0.25, motorCd: 1.2, dashMult: 1.8,
+  estrondoCusto: 35,
+  turbinaCusto: 15, turbinaDash: 0.25, turbinaCd: 1.2, dashMult: 1.8,
   forteCusto: 60, forteCarga: 0.5, forteDur: 3, forteMult: 1.6, engasgo: 4,
-  infinitoCusto: 40, infinitoDur: 4,
-  furiaCusto: 80, furiaDur: 5, furiaMult: 2,                  // "Oito Portões"
-  destravaOrbes: 3, destravaTempo: 20, destravaVida: 35,      // saída do 1%
-  raioCusto: 45, raioDur: 4, raioAntecipa: 0.13, raioAbaixa: 0.3, // "Godspeed"
-  visaoCusto: 30, visaoDur: 6,                                // "Haki"
-  prancha_daguaCusto: 25, prancha_daguaDur: 3.5               // Dash d'água
+  cupula_instanteCusto: 40, cupula_instanteDur: 4,
+  oito_brasasCusto: 80, oito_brasasDur: 5, oito_brasasMult: 2,
+  destravaOrbes: 3, destravaTempo: 20, destravaVida: 35, // saída do 1%
+  passo_relampagoCusto: 45, passo_relampagoDur: 4, passo_relampagoAntecipa: 0.13, passo_relampagoAbaixa: 0.3,
+  vigilia_ferroCusto: 30, vigilia_ferroDur: 6,
+  prancha_daguaCusto: 25, prancha_daguaDur: 3.5
 };

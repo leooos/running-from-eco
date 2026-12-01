@@ -26,7 +26,7 @@ function drawBg(s) {
   const off3 = s.bg % 40;
   for (let x = -off3; x < W; x += 40) ctx.fillRect(x, GROUND + 8, 20, 4);
   if (worldMult(s) > 1) {
-    ctx.strokeStyle = s.effects.furia > 0 ? 'rgba(255,120,100,.3)' : 'rgba(255,255,255,.25)';
+    ctx.strokeStyle = s.effects.oito_brasas > 0 ? 'rgba(255,120,100,.3)' : 'rgba(255,255,255,.25)';
     ctx.lineWidth = 2; ctx.beginPath();
     for (let i = 0; i < 8; i++) {
       const y = 40 + ((i * 53 + s.t * 900) % (GROUND - 40));
@@ -48,8 +48,8 @@ function zigzag(x1, y1, x2, y2, n, amp) {
 
 function drawRin(s) {
   const r = s.rin, e = s.effects, x = r.x + r.dashOff, y = r.y - r.h;
-  // aura vermelha da Fúria
-  if (e.furia > 0) {
+  // aura vermelha das Oito Brasas
+  if (e.oito_brasas > 0) {
     const p = 0.35 + Math.sin(s.t * 18) * 0.15;
     ctx.fillStyle = `rgba(255,40,30,${p * 0.5})`;
     ctx.beginPath(); ctx.ellipse(x + r.w / 2, y + r.h / 2, r.w * 0.9 + Math.sin(s.t * 30) * 3, r.h * 0.75, 0, 0, Math.PI * 2); ctx.fill();
@@ -59,18 +59,18 @@ function drawRin(s) {
       ctx.beginPath(); ctx.moveTo(fx, y + r.h); ctx.lineTo(fx + (Math.random() - .5) * 8, y - 10 - Math.random() * 20); ctx.stroke();
     }
   }
-  // rastro elétrico azul do Raio
+  // rastro elétrico azul do Passo-Relâmpago
   if (e.autoDesvio > 0) {
     for (let i = 3; i >= 1; i--) { ctx.fillStyle = `rgba(90,160,255,${0.12 * (4 - i)})`; ctx.fillRect(x - i * 16, y, r.w, r.h); }
     ctx.strokeStyle = 'rgba(150,210,255,.9)'; ctx.lineWidth = 2;
     zigzag(x - 60, y + r.h * 0.3, x, y + r.h * 0.4, 6, 10);
     zigzag(x - 50, y + r.h * 0.8, x, y + r.h * 0.7, 5, 10);
   }
-  // rastro do dash / motor
+  // rastro do dash / turbina
   if (e.dash > 0 || e.atravessa > 0) {
     for (let i = 3; i >= 1; i--) { ctx.fillStyle = `rgba(255,200,80,${0.12 * (4 - i)})`; ctx.fillRect(x - i * 14, y, r.w, r.h); }
   }
-  // jato / faixa de água sob a Rin (Dash d'água)
+  // jato / faixa de água sob a Rin (Prancha d'Água)
   if (e.prancha_dagua > 0) {
     const wy = r.y;
     const piscaAgua = e.prancha_dagua < 0.8 && Math.floor(s.t * 14) % 2 === 0;
@@ -108,13 +108,13 @@ function drawRin(s) {
   ctx.save();
   if (pisca) ctx.globalAlpha = 0.25;
   if (e.atravessa > 0) { ctx.shadowColor = '#ffb030'; ctx.shadowBlur = 18; }
-  else if (e.furia > 0) { ctx.shadowColor = '#ff3020'; ctx.shadowBlur = 22; }
+  else if (e.oito_brasas > 0) { ctx.shadowColor = '#ff3020'; ctx.shadowBlur = 22; }
   else if (e.prancha_dagua > 0) { ctx.shadowColor = '#2f8cf0'; ctx.shadowBlur = 14; }
-  ctx.fillStyle = e.engasgado > 0 ? '#b8b0a0' : e.furia > 0 ? '#ffd6cc' : '#f2e6d0';
+  ctx.fillStyle = e.engasgado > 0 ? '#b8b0a0' : e.oito_brasas > 0 ? '#ffd6cc' : '#f2e6d0';
   ctx.fillRect(x, y, r.w, r.h);
   ctx.shadowBlur = 0;
   ctx.fillStyle = '#c33'; ctx.fillRect(x - 14, y + 8 + Math.sin(s.t * 20) * 3, 18, 6);   // lenço
-  ctx.fillStyle = e.revelar > 0 ? '#d9a0ff' : '#222'; ctx.fillRect(x + r.w - 10, y + 10, 4, 4); // olho (brilha na Visão)
+  ctx.fillStyle = e.revelar > 0 ? '#d9a0ff' : '#222'; ctx.fillRect(x + r.w - 10, y + 10, 4, 4); // olho (brilha na Vigília de Ferro)
   ctx.fillStyle = '#6a4a2a'; ctx.fillRect(x - 6, y + r.h * 0.45, 8, 14);                 // bolsa
   ctx.restore();
   if (e.escudo > 0) {
@@ -130,8 +130,8 @@ function drawRin(s) {
   }
 }
 
-// Visão: contorno nos obstáculos visíveis + alerta dos que ainda vão entrar
-function drawVisao(s) {
+// Vigília de Ferro: contorno nos obstáculos visíveis + alerta dos que ainda vão entrar
+function drawVigilia(s) {
   if (s.effects.revelar <= 0) return;
   ctx.save();
   ctx.setLineDash([6, 4]); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(220,170,255,.95)';
@@ -168,35 +168,36 @@ function drawBar(x, y, w, v, max, cor, label) {
 
 function efeitoAtivo(s, id) {
   const e = s.effects;
-  if (id === 'infinito') return e.escudo / BAL.infinitoDur;
-  if (id === 'motor') return e.atravessa / BAL.forteDur;
-  if (id === 'furia') return e.furia / BAL.furiaDur;
-  if (id === 'raio') return e.autoDesvio / BAL.raioDur;
-  if (id === 'visao') return e.revelar / BAL.visaoDur;
+  if (id === 'cupula_instante') return e.escudo / BAL.cupula_instanteDur;
+  if (id === 'turbina') return e.atravessa / BAL.forteDur;
+  if (id === 'oito_brasas') return e.oito_brasas / BAL.oito_brasasDur;
+  if (id === 'passo_relampago') return e.autoDesvio / BAL.passo_relampagoDur;
+  if (id === 'vigilia_ferro') return e.revelar / BAL.vigilia_ferroDur;
   if (id === 'prancha_dagua') return e.prancha_dagua / BAL.prancha_daguaDur;
   return 0;
 }
 
 function drawButtons(s) {
+  const maxW = BR * 1.78;
   for (const b of BTNS) {
     const ok = pronto(s, b.id);
     ctx.save();
     ctx.globalAlpha = ok ? 0.9 : 0.4;
     ctx.fillStyle = b.cor; ctx.beginPath(); ctx.arc(b.x, b.y, BR, 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = 1;
-    if (b.id === 'motor' && s.cd.motor > 0) {
+    if (b.id === 'turbina' && s.cd.turbina > 0) {
       ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.beginPath(); ctx.moveTo(b.x, b.y);
-      ctx.arc(b.x, b.y, BR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (s.cd.motor / BAL.motorCd));
+      ctx.arc(b.x, b.y, BR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (s.cd.turbina / BAL.turbinaCd));
       ctx.closePath(); ctx.fill();
     }
-    if (b.id === 'furia' && s.lockedHP) {
+    if (b.id === 'oito_brasas' && s.lockedHP) {
       ctx.fillStyle = 'rgba(60,0,0,.55)'; ctx.beginPath(); ctx.arc(b.x, b.y, BR, 0, Math.PI * 2); ctx.fill();
     }
     if (s.effects.engasgado > 0) {
       ctx.fillStyle = 'rgba(20,20,20,.6)'; ctx.beginPath(); ctx.arc(b.x, b.y, BR, 0, Math.PI * 2); ctx.fill();
     }
-    if (b.id === 'motor' && s.motorHold) {
-      const p = Math.min(1, s.motorHold.t / BAL.forteCarga);
+    if (b.id === 'turbina' && s.turbinaHold) {
+      const p = Math.min(1, s.turbinaHold.t / BAL.forteCarga);
       ctx.strokeStyle = p >= 1 ? '#fff' : '#ffe08a'; ctx.lineWidth = 7; ctx.beginPath();
       ctx.arc(b.x, b.y, BR + 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); ctx.stroke();
     }
@@ -206,16 +207,25 @@ function drawButtons(s) {
       ctx.arc(b.x, b.y, BR + 2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ativo); ctx.stroke();
     }
     ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
-    if (b.nome.includes(' ')) {
-      const partes = b.nome.split(' ');
+    if (b.nome.includes(' ') || b.nome.includes('-')) {
+      let l1, l2;
+      if (b.nome.includes(' ')) {
+        const partes = b.nome.split(' ');
+        l1 = partes[0];
+        l2 = partes.slice(1).join(' ');
+      } else {
+        const i = b.nome.indexOf('-');
+        l1 = b.nome.slice(0, i + 1);
+        l2 = b.nome.slice(i + 1);
+      }
       ctx.font = 'bold 11px sans-serif';
-      ctx.fillText(partes[0], b.x, b.y - 10);
-      ctx.fillText(partes.slice(1).join(' '), b.x, b.y + 3);
+      ctx.fillText(l1, b.x, b.y - 10, maxW);
+      ctx.fillText(l2, b.x, b.y + 3, maxW);
       ctx.font = '11px sans-serif';
-      ctx.fillText(b.custo + ' eco', b.x, b.y + 18);
+      ctx.fillText(b.custo + ' eco', b.x, b.y + 18, maxW);
     } else {
-      ctx.font = 'bold 12px sans-serif'; ctx.fillText(b.nome, b.x, b.y + 1);
-      ctx.font = '11px sans-serif'; ctx.fillText(b.custo + ' eco', b.x, b.y + 16);
+      ctx.font = 'bold 12px sans-serif'; ctx.fillText(b.nome, b.x, b.y + 1, maxW);
+      ctx.font = '11px sans-serif'; ctx.fillText(b.custo + ' eco', b.x, b.y + 16, maxW);
     }
     ctx.restore();
   }
@@ -232,12 +242,12 @@ function drawHUD(s) {
       122, 48
     );
   }
-  const ex = drawBar(320, 14, 220, s.eco, ECO_MAX, s.eco >= BAL.motorCusto ? '#6ff' : '#399', 'ECO');
+  const ex = drawBar(320, 14, 220, s.eco, ECO_MAX, s.eco >= BAL.turbinaCusto ? '#6ff' : '#399', 'ECO');
   ctx.fillStyle = 'rgba(255,255,255,.8)';
-  for (const c of [BAL.motorCusto, BAL.prancha_daguaCusto, BAL.visaoCusto, BAL.explosaoCusto, BAL.infinitoCusto, BAL.raioCusto, BAL.forteCusto, BAL.furiaCusto]) {
+  for (const c of [BAL.turbinaCusto, BAL.prancha_daguaCusto, BAL.vigilia_ferroCusto, BAL.estrondoCusto, BAL.cupula_instanteCusto, BAL.passo_relampagoCusto, BAL.forteCusto, BAL.oito_brasasCusto]) {
     ctx.fillRect(ex + 220 * c / ECO_MAX, 11, 2, 24);
   }
-  // ícone "atravessa um" da Visão
+  // ícone "atravessa um" da Vigília de Ferro
   if (s.atravessaUm > 0) {
     const ix = 618, iy = 23;
     ctx.fillStyle = '#c48cff'; ctx.beginPath();
@@ -317,7 +327,7 @@ function draw() {
       ctx.fillText(f.txt, f.x, f.y);
     }
   }
-  drawVisao(s);
+  drawVigilia(s);
   // Maré Sombria
   ctx.fillStyle = 'rgba(30,0,40,0.85)'; ctx.beginPath(); ctx.moveTo(0, 0);
   for (let y = 0; y <= H; y += 20) ctx.lineTo(40 + Math.sin(y * 0.05 + s.t * 4) * 14, y);
@@ -328,38 +338,39 @@ function draw() {
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
     if (s.mode === 'start') {
-      ctx.font = 'bold 32px sans-serif'; ctx.fillText('RIN, A MENSAGEIRA', W / 2, 92);
-      ctx.font = '18px sans-serif'; ctx.fillText('Toque ou Espaço para correr', W / 2, 124);
+      ctx.font = 'bold 32px sans-serif'; ctx.fillText('Rin e a Maré Sombria', W / 2, 84);
+      ctx.font = '16px sans-serif'; ctx.fillStyle = '#e5d4f0'; ctx.fillText('Corra. A carta precisa chegar.', W / 2, 110);
+      ctx.font = '16px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('Toque ou Espaço para correr', W / 2, 134);
       const L = [
         ['Pular', 'Espaço / ↑ / toque à esquerda'], ['Abaixar', '↓ / toque à direita'],
-        ['Explosão (35)', 'pule no ar, X ou botão'], ['Motor (15)', 'C/Z rápido = dash'],
-        ['Motor forte (60)', 'segure C/Z 0,5 s; engasga 4 s'],
-        ["Dash d'água (25)", 'D/N: desliza sobre buracos/espinhos'],
+        ['Estrondo (35)', 'pule no ar, X ou botão'], ['Turbina (15)', 'C/Z rápido = dash'],
+        ['Turbina forte (60)', 'segure C/Z 0,5 s; engasga 4 s'],
+        ["Prancha d'Água (25)", 'D/N: desliza sobre buracos/espinhos'],
         ['Pausa', 'P / Esc']
       ];
       const R = [
-        ['Infinito (40)', 'V/Q: escudo 4 s'], ['Fúria (80)', 'B/F: invencível 5 s, mundo x2'],
-        ['', 'depois 1% de vida até 3 orbes ou 20 s'], ['Raio (45)', 'G/R: desvia sozinha por 4 s'],
-        ['Visão (30)', 'H/T: revela por 6 s'], ['', 'e atravessa 1 obstáculo']
+        ['Cúpula do Instante (40)', 'V/Q: escudo 4 s'], ['Oito Brasas (80)', 'B/F: invencível 5 s, mundo x2'],
+        ['', 'depois 1% de vida até 3 orbes ou 20 s'], ['Passo-Relâmpago (45)', 'G/R: desvia sozinha por 4 s'],
+        ['Vigília de Ferro (30)', 'H/T: revela por 6 s'], ['', 'e atravessa 1 obstáculo']
       ];
       ctx.font = '14px sans-serif';
       const rows = Math.max(L.length, R.length);
       for (let i = 0; i < rows; i++) {
-        const y = 160 + i * 28;
+        const y = 166 + i * 28;
         if (L[i]) {
-          ctx.textAlign = 'right'; ctx.fillStyle = '#ffd27a'; ctx.fillText(L[i][0], 235, y);
-          ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.fillText(L[i][1], 247, y);
+          ctx.textAlign = 'right'; ctx.fillStyle = '#ffd27a'; ctx.fillText(L[i][0], 205, y);
+          ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.fillText(L[i][1], 217, y);
         }
         if (R[i]) {
-          ctx.textAlign = 'right'; ctx.fillStyle = '#ffd27a'; ctx.fillText(R[i][0], 640, y);
-          ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.fillText(R[i][1], 652, y);
+          ctx.textAlign = 'right'; ctx.fillStyle = '#ffd27a'; ctx.fillText(R[i][0], 645, y);
+          ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.fillText(R[i][1], 657, y);
         }
       }
     } else {
       ctx.font = 'bold 34px sans-serif';
-      ctx.fillText(s.paused ? 'Pausado' : 'A Maré te alcançou!', W / 2, H / 2 - 24);
+      ctx.fillText(s.paused ? 'Pausado' : 'A Maré te alcançou', W / 2, H / 2 - 24);
       ctx.font = '18px sans-serif';
-      ctx.fillText(s.paused ? 'Toque ou Espaço para continuar' : 'Toque ou Espaço para tentar de novo', W / 2, H / 2 + 14);
+      ctx.fillText(s.paused ? 'Toque ou Espaço para continuar' : 'Toque ou Espaço para correr de novo', W / 2, H / 2 + 14);
     }
   }
 }
