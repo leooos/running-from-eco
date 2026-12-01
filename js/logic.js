@@ -1,0 +1,216 @@
+'use strict';
+
+// ===== ESTADO, UTILITÁRIOS E LÓGICA =====
+let best = +localStorage.getItem('rin_best') || 0;
+var state;
+
+function reset() {
+  state = {
+    mode: 'play', paused: false, t: 0, speed: BAL.velIni, score: 0, bg: 0, next: 0,
+    eco: 40, hp: HP_MAX, overT: 0,
+    // vida travada em 1% (após a Fúria): sem regen, próximo golpe é fatal
+    lockedHP: false, lockT: 0, lockOrbs: 0,
+    // efeitos temporários: tempo restante em segundos (0 = inativo)
+    effects: {
+      invencivel: 0, atravessa: 0, escudo: 0, engasgado: 0, velocidadeExtra: 0, dash: 0,
+      furia: 0, autoDesvio: 0, revelar: 0
+    },
+    extraMult: 1,           // multiplicador do Motor forte (velocidadeExtra)
+    motorForteAtivo: false, // quando 'atravessa' terminar, engasga
+    atravessaUm: 0,         // cargas de "atravessar 1 obstáculo" (Visão)
+    autoDuck: false,        // abaixar automático do Raio
+    cd: { motor: 0 },
+    motorHold: null,
+    rin: { x: 120, y: GROUND, vy: 0, w: 34, h: 56, duck: false, onGround: true, usedBurst: false, burst: false, inv: 0, dashOff: 0 },
+    obs: [], orbs: [], fx: []
+  };
+}
+
+function overlap(ax, ay, aw, ah, bx, by, bw, bh, pad) {
+  return ax < bx + bw + pad && ax + aw + pad > bx && ay < by + bh + pad && ay + ah + pad > by;
+}
+
+function burst(s, x, y, cor, n) {
+  for (let i = 0; i < n; i++) {
+    s.fx.push({ type: 'p', x, y, vx: (Math.random() - .3) * 520, vy: (Math.random() - .7) * 520, t: 0, life: .6, cor });
+  }
+}
+
+function texto(s, x, y, txt, cor) {
+  s.fx.push({ type: 'txt', x, y, txt, cor: cor || '120,255,255', t: 0, life: .9 });
+}
+
+function addEco(s, v) {
+  s.eco = Math.min(ECO_MAX, s.eco + v);
+}
+
+function worldMult(s) {
+  const e = s.effects;
+  let m = 1;
+  if (e.velocidadeExtra > 0) m = Math.max(m, s.extraMult);
+  if (e.furia > 0) m = Math.max(m, BAL.furiaMult);
+  if (e.dash > 0) m *= BAL.dashMult;
+  return m;
+}
+
+function spawn(s) {
+  if (s.score > 150 && Math.random() < 0.3) {
+    s.obs.push({ x: SPAWN_X, y: GROUND - 76, w: 44, h: 36, fly: true }); // voador: abaixe
+  } else {
+    const h = 36 + Math.random() * 34, w = 26 + Math.random() * 26;
+    s.obs.push({ x: SPAWN_X, y: GROUND - h, w, h });
+  }
+  if (Math.random() < 0.45) {
+    s.orbs.push({ x: SPAWN_X + 160 + Math.random() * 120, y: GROUND - 110 - Math.random() * 70 });
+  }
+  s.next = s.speed * (0.75 + Math.random() * 0.7) + 160;
+}
+
+function gameOver(s) {
+  s.mode = 'over'; s.overT = 0; s.hp = 0; s.motorHold = null;
+  const sc = Math.floor(s.score);
+  if (sc > best) { best = sc; localStorage.setItem('rin_best', best); }
+}
+
+function dano(s, o) {
+  const r = s.rin;
+  o.dead = true; burst(s, o.x + o.w / 2, o.y + o.h / 2, '200,80,255', 12);
+  if (s.lockedHP) s.hp = 0; else s.hp -= BAL.dano;
+  if (s.hp <= 0) { gameOver(s); return; }
+  r.inv = BAL.invulDano;
+  texto(s, r.x, r.y - r.h - 20, '-' + BAL.dano, '255,90,90');
+}
+
+function destravar(s) {
+  s.lockedHP = false; s.hp = Math.max(s.hp, BAL.destravaVida);
+  texto(s, s.rin.x, s.rin.y - 90, 'RECUPERADA!', '120,255,140');
+}
+
+function tickEffects(s, dt) {
+  const e = s.effects;
+  const tinhaAtravessa = e.atravessa > 0, tinhaFuria = e.furia > 0, tinhaVisao = e.revelar > 0;
+  for (const k in e) if (e[k] > 0) e[k] = Math.max(0, e[k] - dt);
+  if (e.velocidadeExtra <= 0) s.extraMult = 1;
+  if (tinhaAtravessa && e.atravessa <= 0 && s.motorForteAtivo) {
+    s.motorForteAtivo = false; e.engasgado = BAL.engasgo; s.motorHold = null;
+    texto(s, s.rin.x, s.rin.y - 90, 'ENGASGOU!', '200,200,200');
+  }
+  if (tinhaFuria && e.furia <= 0) {
+    s.hp = 1; s.lockedHP = true; s.lockT = 0; s.lockOrbs = 0;
+    texto(s, s.rin.x, s.rin.y - 90, 'EXAUSTA! 1%', '255,90,90');
+  }
+  if (tinhaVisao && e.revelar <= 0) s.atravessaUm = 0;
+  if (e.autoDesvio <= 0) s.autoDuck = false;
+  if (s.cd.motor > 0) s.cd.motor = Math.max(0, s.cd.motor - dt);
+}
+
+// Raio: escolhe o próximo obstáculo e antecipa pela velocidade do mundo
+function autoDesvio(s, ws) {
+  const r = s.rin, rx = r.x + r.dashOff;
+  let alvo = null;
+  for (const o of s.obs) {
+    if (o.dead || o.ghost || o.x + o.w < rx) continue;
+    if (!alvo || o.x < alvo.x) alvo = o;
+  }
+  s.autoDuck = false;
+  if (!alvo) return;
+  const tc = (alvo.x - (rx + r.w)) / ws; // segundos até encostar
+  if (alvo.fly) {
+    if (tc < BAL.raioAbaixa) s.autoDuck = true;
+  } else if (r.onGround && tc < BAL.raioAntecipa && tc > -0.05) {
+    r.vy = JUMP_V; r.onGround = false;
+    s.fx.push({ type: 'bolt', x: rx + r.w / 2, y: r.y - r.h / 2, t: 0, life: .25 });
+  }
+}
+
+function updateFx(s, dt) {
+  for (const f of s.fx) {
+    f.t += dt;
+    if (f.type === 'ring') f.r = 10 + (f.max - 10) * Math.min(1, f.t / f.life);
+    else if (f.type === 'p') { f.x += f.vx * dt; f.vy += 1200 * dt; f.y += f.vy * dt; }
+    else if (f.type === 'smoke') { f.x += f.vx * dt; f.y += f.vy * dt; }
+    else if (f.type === 'txt') f.y -= 40 * dt;
+  }
+  s.fx = s.fx.filter(f => f.t < f.life);
+}
+
+function update(dt) {
+  const s = state;
+  if (s.mode !== 'play' || s.paused) {
+    if (s.mode === 'over') { s.overT += dt; updateFx(s, dt); }
+    return;
+  }
+  const r = s.rin, e = s.effects;
+  s.t += dt;
+  tickEffects(s, dt);
+  const h = s.motorHold;
+  if (h && !h.fired) {
+    h.t += dt;
+    if (h.t >= BAL.forteCarga && POWERS.motorForte.canUse(s)) {
+      usePower('motorForte'); h.fired = true;
+    }
+  }
+  // velocidade base (dificuldade) x multiplicador temporário (só o mundo)
+  s.speed = Math.min(BAL.velMax, s.speed + BAL.velAcel * dt);
+  const ws = s.speed * worldMult(s), dist = ws * dt;
+  s.bg += dist; s.score += dist / 10;
+  addEco(s, BAL.ecoRegen * dt);
+  if (s.lockedHP) {
+    s.lockT += dt;
+    if (s.lockT >= BAL.destravaTempo || s.lockOrbs >= BAL.destravaOrbes) destravar(s);
+  } else if (s.hp < HP_MAX) {
+    s.hp = Math.min(HP_MAX, s.hp + BAL.regenVida * dt);
+  }
+  // Rin
+  const alvoOff = e.dash > 0 ? 60 : (e.atravessa > 0 || e.furia > 0 ? 30 : 0);
+  r.dashOff += (alvoOff - r.dashOff) * Math.min(1, dt * (alvoOff > r.dashOff ? 18 : 5));
+  if (e.autoDesvio > 0) autoDesvio(s, ws);
+  const abaixar = input.duck || s.autoDuck;
+  r.duck = abaixar && r.onGround;
+  r.h = r.duck ? 30 : 56;
+  r.vy += GRAV * dt * (abaixar && !r.onGround ? 2.5 : 1);
+  r.y += r.vy * dt;
+  if (r.y >= GROUND) { r.y = GROUND; r.vy = 0; r.onGround = true; r.usedBurst = false; r.burst = false; }
+  else r.onGround = false;
+  if (r.inv > 0) r.inv = Math.max(0, r.inv - dt);
+  if (e.engasgado > 0 && Math.random() < dt * 25) {
+    s.fx.push({ type: 'smoke', x: r.x + r.dashOff, y: r.y - r.h + 10, vx: -80 - Math.random() * 60, vy: -30 - Math.random() * 40, t: 0, life: .8 });
+  }
+  // spawn
+  s.next -= dist;
+  if (s.next <= 0) spawn(s);
+  // obstáculos
+  const rx = r.x + r.dashOff, ry = r.y - r.h;
+  for (const o of s.obs) {
+    o.x -= dist;
+    if (o.dead) continue;
+    if (!o.ghost && overlap(rx, ry, r.w, r.h, o.x, o.y, o.w, o.h, -4)) {
+      o.touched = true;
+      const cx = o.x + o.w / 2, cy = o.y + o.h / 2;
+      if (e.atravessa > 0 || e.dash > 0) { o.dead = true; s.score += 20; burst(s, cx, cy, '255,210,80', 12); }
+      else if (e.invencivel > 0) { o.dead = true; s.score += 20; burst(s, cx, cy, '255,70,50', 14); }
+      else if (e.escudo > 0) { o.dead = true; burst(s, cx, cy, '120,230,255', 12); texto(s, rx, ry - 20, 'ESCUDO', '120,230,255'); }
+      else if (r.inv > 0 || e.autoDesvio > 0) { /* passa sem dano */ }
+      else if (s.atravessaUm > 0) { s.atravessaUm--; o.ghost = true; texto(s, rx, ry - 20, 'ATRAVESSOU', '210,150,255'); }
+      else { dano(s, o); if (s.mode !== 'play') break; }
+    } else if (!o.ghost && overlap(rx, ry, r.w, r.h, o.x, o.y, o.w, o.h, 16)) {
+      o.close = true;
+    }
+    if (!o.passed && o.x + o.w < rx) {
+      o.passed = true; s.score += 10; addEco(s, BAL.ecoPassar);
+      if (o.close && !o.touched) { addEco(s, BAL.ecoQuase); texto(s, rx, ry - 20, 'QUASE! +' + BAL.ecoQuase); }
+    }
+  }
+  if (s.mode !== 'play') { updateFx(s, dt); return; }
+  s.obs = s.obs.filter(o => !o.dead && o.x + o.w > -40);
+  // orbes
+  for (const o of s.orbs) {
+    o.x -= dist;
+    if (!o.got && overlap(rx, ry, r.w, r.h, o.x - 12, o.y - 12, 24, 24, 0)) {
+      o.got = true; addEco(s, BAL.ecoOrbe); texto(s, o.x, o.y - 10, '+' + BAL.ecoOrbe + ' ECO');
+      if (s.lockedHP) s.lockOrbs++;
+    }
+  }
+  s.orbs = s.orbs.filter(o => !o.got && o.x > -30);
+  updateFx(s, dt);
+}
