@@ -44,18 +44,20 @@ const KEY_POWER = {
   KeyV: 'infinito', KeyQ: 'infinito',
   KeyB: 'furia', KeyF: 'furia',
   KeyG: 'raio', KeyR: 'raio',
-  KeyH: 'visao', KeyT: 'visao'
+  KeyH: 'visao', KeyT: 'visao',
+  KeyD: 'prancha_dagua', KeyN: 'prancha_dagua'
 };
 
 // botões de toque (coordenadas lógicas 960x400): coluna à direita + linha embaixo
 const BR = 42;
 const BTNS = [
-  { id: 'motor',    nome: 'MOTOR',    custo: '15/60', x: W - 52,  y: H - 52,  cor: '#d4a017' },
-  { id: 'explosao', nome: 'EXPLOSÃO', custo: '35',    x: W - 52,  y: H - 142, cor: '#e8742a' },
-  { id: 'infinito', nome: 'INFINITO', custo: '40',    x: W - 52,  y: H - 232, cor: '#3fb6d9' },
-  { id: 'furia',    nome: 'FÚRIA',    custo: '80',    x: W - 142, y: H - 50,  cor: '#d23a3a' },
-  { id: 'raio',     nome: 'RAIO',     custo: '45',    x: W - 232, y: H - 50,  cor: '#3a6fe0' },
-  { id: 'visao',    nome: 'VISÃO',    custo: '30',    x: W - 322, y: H - 50,  cor: '#8a4fd0' }
+  { id: 'motor',         nome: 'MOTOR',       custo: '15/60', x: W - 52,  y: H - 52,  cor: '#d4a017' },
+  { id: 'explosao',      nome: 'EXPLOSÃO',    custo: '35',    x: W - 52,  y: H - 142, cor: '#e8742a' },
+  { id: 'infinito',      nome: 'INFINITO',    custo: '40',    x: W - 52,  y: H - 232, cor: '#3fb6d9' },
+  { id: 'furia',         nome: 'FÚRIA',       custo: '80',    x: W - 142, y: H - 50,  cor: '#d23a3a' },
+  { id: 'raio',          nome: 'RAIO',        custo: '45',    x: W - 232, y: H - 50,  cor: '#3a6fe0' },
+  { id: 'visao',         nome: 'VISÃO',       custo: '30',    x: W - 322, y: H - 50,  cor: '#8a4fd0' },
+  { id: 'prancha_dagua', nome: "DASH D'ÁGUA", custo: String(BAL.prancha_daguaCusto), x: W - 412, y: H - 50, cor: '#148fa0' }
 ];
 
 function btnAt(p) {

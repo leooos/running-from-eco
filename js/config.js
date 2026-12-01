@@ -22,5 +22,6 @@ const BAL = {
   furiaCusto: 80, furiaDur: 5, furiaMult: 2,                  // "Oito Portões"
   destravaOrbes: 3, destravaTempo: 20, destravaVida: 35,      // saída do 1%
   raioCusto: 45, raioDur: 4, raioAntecipa: 0.13, raioAbaixa: 0.3, // "Godspeed"
-  visaoCusto: 30, visaoDur: 6                                 // "Haki"
+  visaoCusto: 30, visaoDur: 6,                                // "Haki"
+  prancha_daguaCusto: 25, prancha_daguaDur: 3.5               // Dash d'água
 };

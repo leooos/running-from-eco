@@ -41,6 +41,7 @@ test.describe('Smoke da base e poderes da v2 (servidor local)', () => {
       'infinito',
       'motor',
       'motorForte',
+      'prancha_dagua',
       'raio',
       'visao'
     ]);
