@@ -1,0 +1,132 @@
+{
+  "versao": 1,
+  "regra": "Cada colosso nasce de um dom que a Maré engoliu e só cai com o poder correspondente. O ponto fraco é sempre rosa.",
+  "colossos": [
+    {
+      "id": "emparedado",
+      "ordem": 1,
+      "nome": "O Emparedado",
+      "descricao": "Nasceu do dom dos pedreiros da terceira muralha, que a Maré engoliu inteira. Carrega os blocos dela como escudo.",
+      "poder": "estrondo",
+      "padraoAtaque": [
+        "Avança devagar com o escudo de muralha à frente, bloqueando a pista.",
+        "Bate o escudo no chão e lança blocos rolando na direção de Rin.",
+        "Quando o escudo racha, o ponto rosa fica exposto por 3 segundos."
+      ],
+      "falas": {
+        "entrada": "Ninguém passa. Ninguém nunca passou.",
+        "golpe": "Pedra sobre pedra...",
+        "derrota": "Os blocos... estão voltando para casa."
+      },
+      "linhaDaCarta": 1
+    },
+    {
+      "id": "arrastao",
+      "ordem": 2,
+      "nome": "Arrastão",
+      "descricao": "Uma centopeia nascida do dom de velocidade de um mensageiro do Correio. A lanterna na cabeça é a lanterna de mensageiro dele.",
+      "poder": "turbina",
+      "padraoAtaque": [
+        "Corre ao lado de Rin, sempre um pouco à frente.",
+        "Atravessa as patas na pista para fazer Rin tropeçar.",
+        "Acelera quando Rin se aproxima; só o dash da Turbina alcança a lanterna."
+      ],
+      "falas": {
+        "entrada": "Também levo uma carta. Esqueci para quem.",
+        "golpe": "Mais rápido, mais rápido!",
+        "derrota": "Ah... era para minha irmã."
+      },
+      "linhaDaCarta": 2
+    },
+    {
+      "id": "rasga_chao",
+      "ordem": 3,
+      "nome": "Rasga-Chão",
+      "descricao": "Nasceu do dom de quem cuidava de um rio que a Maré secou. Virou uma fenda viva; o coração ainda guarda a última água.",
+      "poder": "prancha_dagua",
+      "padraoAtaque": [
+        "Abre fendas no chão à frente de Rin.",
+        "Solta espinhos de terra seca nas bordas das fendas.",
+        "Abre uma fenda enorme; só a Prancha d'Água cruza até o coração."
+      ],
+      "falas": {
+        "entrada": "Tenho sede. Faz tanto tempo.",
+        "golpe": "O chão também tem sede.",
+        "derrota": "Água... eu lembro de você."
+      },
+      "linhaDaCarta": 3
+    },
+    {
+      "id": "espectro_velado",
+      "ordem": 4,
+      "nome": "Espectro Velado",
+      "descricao": "Nasceu do dom de vigia de uma sentinela das muralhas. Some na névoa e reaparece onde menos se espera.",
+      "poder": "vigilia_ferro",
+      "padraoAtaque": [
+        "Desaparece na névoa e reaparece na pista.",
+        "Faz obstáculos falsos surgirem do nada.",
+        "A Vigília mostra onde ele vai surgir; a Couraça quebra a armadura de vidro."
+      ],
+      "falas": {
+        "entrada": "Eu vigio. Sempre vigiei.",
+        "golpe": "Aqui. Não, aqui.",
+        "derrota": "Finalmente... alguém me viu."
+      },
+      "linhaDaCarta": 4
+    },
+    {
+      "id": "tecela_agulhas",
+      "ordem": 5,
+      "nome": "Tecelã de Agulhas",
+      "descricao": "Nasceu do dom de uma tecelã que fiava relâmpago para iluminar as cidades. Suas agulhas faíscam.",
+      "poder": "passo_relampago",
+      "padraoAtaque": [
+        "Dispara agulhas em linha reta na altura de Rin.",
+        "Abre um leque de agulhas que cobre a tela inteira.",
+        "Só o reflexo automático do Passo-Relâmpago atravessa o leque até ela."
+      ],
+      "falas": {
+        "entrada": "Vou costurar sua sombra no chão.",
+        "golpe": "Ponto, ponto, ponto.",
+        "derrota": "As cidades... estavam tão escuras sem mim."
+      },
+      "linhaDaCarta": 5
+    },
+    {
+      "id": "acorrentado",
+      "ordem": 6,
+      "nome": "O Acorrentado",
+      "descricao": "Nasceu do dom de um guardião de portão, que virou prisioneiro de oito cadeados.",
+      "poder": "oito_brasas",
+      "padraoAtaque": [
+        "Balança as correntes rente ao chão e no alto, alternando.",
+        "Puxa as correntes e derruba pedaços do teto.",
+        "Cada brasa acesa quebra um cadeado; o oitavo deixa Rin a uma batida da morte."
+      ],
+      "falas": {
+        "entrada": "Eu guardava um portão. Agora o portão me guarda.",
+        "golpe": "Ninguém sai. Nem eu.",
+        "derrota": "Obrigado... pode passar."
+      },
+      "linhaDaCarta": 6
+    },
+    {
+      "id": "arremessador",
+      "ordem": 7,
+      "nome": "O Arremessador",
+      "descricao": "O mais antigo, nascido em Aureana. Arremessa os escombros da cidade caída; a fornalha na barriga é a Pedra-Canto dela, apodrecida.",
+      "poder": "cupula_instante",
+      "padraoAtaque": [
+        "Arremessa pedras em arco sobre a pista.",
+        "Solta uma chuva de escombros pequenos e rápidos.",
+        "A Cúpula do Instante freia as pedras e devolve uma para a fornalha."
+      ],
+      "falas": {
+        "entrada": "Aureana era linda. Eu vou te mostrar os pedaços.",
+        "golpe": "Leve um pouco da minha cidade!",
+        "derrota": "A pedra... está cantando de novo."
+      },
+      "linhaDaCarta": 7
+    }
+  ]
+}
