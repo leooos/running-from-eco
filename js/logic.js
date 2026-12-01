@@ -16,6 +16,7 @@ function reset() {
       oito_brasas: 0, autoDesvio: 0, revelar: 0, prancha_dagua: 0
     },
     extraMult: 1,              // multiplicador da Turbina forte (velocidadeExtra)
+    cupulaIntensidade: 0,      // 0 = normal, 1 = desaceleração plena da Cúpula do Instante
     turbinaForteAtivo: false,  // quando 'atravessa' terminar, engasga
     atravessaUm: 0,            // cargas de "atravessar 1 obstáculo" (Vigília de Ferro)
     autoDuck: false,           // abaixar automático do Passo-Relâmpago
@@ -44,13 +45,38 @@ function addEco(s, v) {
   s.eco = Math.min(ECO_MAX, s.eco + v);
 }
 
+function cupulaSuave(s) {
+  const k = Math.max(0, Math.min(1, s.cupulaIntensidade || 0));
+  return k * k * (3 - 2 * k);
+}
+
 function worldMult(s) {
   const e = s.effects;
   let m = 1;
   if (e.velocidadeExtra > 0) m = Math.max(m, s.extraMult);
   if (e.oito_brasas > 0) m = Math.max(m, BAL.oito_brasasMult);
   if (e.dash > 0) m *= BAL.dashMult;
+  const k = cupulaSuave(s);
+  if (k > 0) m *= 1 - (1 - BAL.cupula_instanteMult) * k;
   return m;
+}
+
+function cupulaFatorLocal(s, cx, cy) {
+  const k = cupulaSuave(s);
+  if (k <= 0) return 1;
+  const r = s.rin;
+  const rinCx = r.x + r.dashOff + r.w / 2;
+  const rinCy = r.y - r.h / 2;
+  const d = Math.hypot(cx - rinCx, cy - rinCy);
+  const raio = BAL.cupula_instanteRaio;
+  if (d >= raio) return 1;
+  // Núcleo estável até 55% do raio e transição suave até a borda da cúpula
+  const t = Math.max(0, Math.min(1, (raio - d) / (raio * 0.45)));
+  const peso = t * t * (3 - 2 * t);
+  const alvoEntidade = BAL.cupula_instanteMult + (BAL.cupula_instantePertoMult - BAL.cupula_instanteMult) * peso;
+  const fatorMundo = 1 - (1 - BAL.cupula_instanteMult) * k;
+  const fatorEntidade = 1 - (1 - alvoEntidade) * k;
+  return fatorEntidade / fatorMundo;
 }
 
 function spawn(s) {
@@ -110,6 +136,13 @@ function tickEffects(s, dt) {
   }
   if (tinhaVigilia && e.revelar <= 0) s.atravessaUm = 0;
   if (e.autoDesvio <= 0) s.autoDuck = false;
+  const alvoCupula = e.escudo <= 0 ? 0 : Math.min(1, e.escudo / BAL.cupula_instanteSaida);
+  if (alvoCupula > s.cupulaIntensidade) {
+    s.cupulaIntensidade = Math.min(alvoCupula, s.cupulaIntensidade + dt / BAL.cupula_instanteEntrada);
+  } else if (alvoCupula < s.cupulaIntensidade) {
+    s.cupulaIntensidade = Math.max(alvoCupula, s.cupulaIntensidade - dt / BAL.cupula_instanteSaida);
+  }
+  if (alvoCupula === 0 && s.cupulaIntensidade < 1e-5) s.cupulaIntensidade = 0;
   if (s.cd.turbina > 0) s.cd.turbina = Math.max(0, s.cd.turbina - dt);
 }
 
@@ -123,7 +156,8 @@ function autoDesvio(s, ws) {
   }
   s.autoDuck = false;
   if (!alvo) return;
-  const tc = (alvo.x - (rx + r.w)) / ws; // segundos até encostar
+  const velAlvo = ws * cupulaFatorLocal(s, alvo.x + alvo.w / 2, alvo.y + alvo.h / 2);
+  const tc = (alvo.x - (rx + r.w)) / velAlvo; // segundos até encostar
   if (alvo.fly) {
     if (tc < BAL.passo_relampagoAbaixa) s.autoDuck = true;
   } else if (r.onGround && tc < BAL.passo_relampagoAntecipa && tc > -0.05) {
@@ -194,7 +228,7 @@ function update(dt) {
   // obstáculos
   const rx = r.x + r.dashOff, ry = r.y - r.h;
   for (const o of s.obs) {
-    o.x -= dist;
+    o.x -= dist * cupulaFatorLocal(s, o.x + o.w / 2, o.y + o.h / 2);
     if (o.dead) continue;
     if (!o.ghost && overlap(rx, ry, r.w, r.h, o.x, o.y, o.w, o.h, -4)) {
       o.touched = true;
@@ -232,7 +266,7 @@ function update(dt) {
   s.obs = s.obs.filter(o => !o.dead && o.x + o.w > -40);
   // orbes
   for (const o of s.orbs) {
-    o.x -= dist;
+    o.x -= dist * cupulaFatorLocal(s, o.x, o.y);
     if (!o.got && overlap(rx, ry, r.w, r.h, o.x - 12, o.y - 12, 24, 24, 0)) {
       o.got = true; addEco(s, BAL.ecoOrbe); texto(s, o.x, o.y - 10, '+' + BAL.ecoOrbe + ' ECO');
       if (s.lockedHP) s.lockOrbs++;

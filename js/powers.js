@@ -45,7 +45,11 @@ var POWERS = {
     nome: 'Cúpula do Instante',
     custo: BAL.cupula_instanteCusto,
     canUse: s => livre(s) && s.effects.escudo <= 0 && s.eco >= BAL.cupula_instanteCusto,
-    activate(s) { s.effects.escudo = BAL.cupula_instanteDur; }
+    activate(s) {
+      s.effects.escudo = BAL.cupula_instanteDur;
+      s.cupulaIntensidade = 1;
+      texto(s, s.rin.x, s.rin.y - 80, 'CÚPULA DO INSTANTE!', '120,230,255');
+    }
   },
   // Oito Brasas: invencível + mundo x2, depois vida travada em 1%
   oito_brasas: {

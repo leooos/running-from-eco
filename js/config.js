@@ -19,6 +19,8 @@ const BAL = {
   turbinaCusto: 15, turbinaDash: 0.25, turbinaCd: 1.2, dashMult: 1.8,
   forteCusto: 60, forteCarga: 0.5, forteDur: 3, forteMult: 1.6, engasgo: 4,
   cupula_instanteCusto: 40, cupula_instanteDur: 4,
+  cupula_instanteMult: 0.5, cupula_instantePertoMult: 0.35, cupula_instanteRaio: 340,
+  cupula_instanteEntrada: 0.15, cupula_instanteSaida: 0.6,
   oito_brasasCusto: 80, oito_brasasDur: 5, oito_brasasMult: 2,
   destravaOrbes: 3, destravaTempo: 20, destravaVida: 35, // saída do 1%
   passo_relampagoCusto: 45, passo_relampagoDur: 4, passo_relampagoAntecipa: 0.13, passo_relampagoAbaixa: 0.3,

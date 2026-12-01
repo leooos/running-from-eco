@@ -35,6 +35,11 @@ function drawBg(s) {
     }
     ctx.stroke();
   }
+  const kCupula = cupulaSuave(s);
+  if (kCupula > 0.01) {
+    ctx.fillStyle = `rgba(60,175,220,${0.08 * kCupula})`;
+    ctx.fillRect(0, 0, W, H);
+  }
 }
 
 function zigzag(x1, y1, x2, y2, n, amp) {
@@ -117,6 +122,24 @@ function drawRin(s) {
   ctx.fillStyle = e.revelar > 0 ? '#d9a0ff' : '#222'; ctx.fillRect(x + r.w - 10, y + 10, 4, 4); // olho (brilha na Vigília de Ferro)
   ctx.fillStyle = '#6a4a2a'; ctx.fillRect(x - 6, y + r.h * 0.45, 8, 14);                 // bolsa
   ctx.restore();
+  const kCupula = cupulaSuave(s);
+  if (kCupula > 0.01) {
+    const cx = x + r.w / 2, cy = y + r.h / 2;
+    const raio = BAL.cupula_instanteRaio;
+    ctx.save();
+    const grad = ctx.createRadialGradient(cx, cy, 48, cx, cy, raio);
+    grad.addColorStop(0, `rgba(120,230,255,${0.14 * kCupula})`);
+    grad.addColorStop(0.65, `rgba(70,190,235,${0.08 * kCupula})`);
+    grad.addColorStop(1, 'rgba(70,190,235,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(cx, cy, raio, 0, Math.PI * 2); ctx.fill();
+    ctx.setLineDash([10, 8]);
+    ctx.lineDashOffset = -s.t * 28;
+    ctx.strokeStyle = `rgba(140,235,255,${0.35 * kCupula})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, raio + Math.sin(s.t * 4) * 3, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
   if (e.escudo > 0) {
     const cx = x + r.w / 2, cy = y + r.h / 2;
     const a = e.escudo < 1 ? (Math.floor(s.t * 12) % 2 ? 0.2 : 0.6) : 0.55;
@@ -306,6 +329,12 @@ function draw() {
       ctx.fillStyle = '#5a3a2a'; ctx.fillRect(o.x, o.y, o.w, o.h);
       ctx.fillStyle = '#8a5a3a'; ctx.fillRect(o.x, o.y, o.w, 6);
     }
+    const kCupulaObs = cupulaSuave(s);
+    if (kCupulaObs > 0.01 && cupulaFatorLocal(s, o.x + o.w / 2, o.y + o.h / 2) < 0.99) {
+      ctx.strokeStyle = `rgba(140,235,255,${0.55 * kCupulaObs})`;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(o.x - 2, o.y - 2, o.w + 4, o.h + 4);
+    }
     ctx.restore();
   }
   drawRin(s);
@@ -349,7 +378,7 @@ function draw() {
         ['Pausa', 'P / Esc']
       ];
       const R = [
-        ['Cúpula do Instante (40)', 'V/Q: escudo 4 s'], ['Oito Brasas (80)', 'B/F: invencível 5 s, mundo x2'],
+        ['Cúpula do Instante (40)', 'V/Q: escudo e freia ao redor 4 s'], ['Oito Brasas (80)', 'B/F: invencível 5 s, mundo x2'],
         ['', 'depois 1% de vida até 3 orbes ou 20 s'], ['Passo-Relâmpago (45)', 'G/R: desvia sozinha por 4 s'],
         ['Vigília de Ferro (30)', 'H/T: revela por 6 s'], ['', 'e atravessa 1 obstáculo']
       ];
