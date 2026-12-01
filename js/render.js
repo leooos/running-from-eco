@@ -282,6 +282,66 @@ function drawHUD(s) {
   ctx.fillText(String(Math.floor(s.score)).padStart(5, '0') + '  REC ' + String(best).padStart(5, '0'), W - 16, 30);
 }
 
+function drawMuteButton() {
+  if (typeof MUTE_BTN === 'undefined') return;
+  const m = MUTE_BTN;
+  const mudo = typeof audio !== 'undefined' && audio.isMuted();
+  const r = 8;
+  ctx.save();
+  ctx.fillStyle = mudo ? 'rgba(65,24,34,.82)' : 'rgba(20,34,48,.78)';
+  ctx.strokeStyle = mudo ? 'rgba(255,120,130,.85)' : 'rgba(120,230,255,.8)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(m.x + r, m.y);
+  ctx.lineTo(m.x + m.w - r, m.y);
+  ctx.quadraticCurveTo(m.x + m.w, m.y, m.x + m.w, m.y + r);
+  ctx.lineTo(m.x + m.w, m.y + m.h - r);
+  ctx.quadraticCurveTo(m.x + m.w, m.y + m.h, m.x + m.w - r, m.y + m.h);
+  ctx.lineTo(m.x + r, m.y + m.h);
+  ctx.quadraticCurveTo(m.x, m.y + m.h, m.x, m.y + m.h - r);
+  ctx.lineTo(m.x, m.y + r);
+  ctx.quadraticCurveTo(m.x, m.y, m.x + r, m.y);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Ícone de alto-falante
+  const sx = m.x + 12, cy = m.y + m.h / 2;
+  ctx.fillStyle = mudo ? '#f9a8b2' : '#9cf3ff';
+  ctx.beginPath();
+  ctx.moveTo(sx, cy - 3.5);
+  ctx.lineTo(sx + 4, cy - 3.5);
+  ctx.lineTo(sx + 9, cy - 7.5);
+  ctx.lineTo(sx + 9, cy + 7.5);
+  ctx.lineTo(sx + 4, cy + 3.5);
+  ctx.lineTo(sx, cy + 3.5);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = mudo ? '#ff7c8a' : '#9cf3ff';
+  ctx.lineWidth = 1.8;
+  if (mudo) {
+    ctx.beginPath();
+    ctx.moveTo(sx + 12, cy - 4.5); ctx.lineTo(sx + 19, cy + 4.5);
+    ctx.moveTo(sx + 19, cy - 4.5); ctx.lineTo(sx + 12, cy + 4.5);
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.arc(sx + 10, cy, 4.5, -Math.PI / 3, Math.PI / 3);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(sx + 10, cy, 8, -Math.PI / 3, Math.PI / 3);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(mudo ? 'MUDO' : 'SOM', m.x + 36, cy + 0.5);
+  ctx.restore();
+}
+
 function draw() {
   const s = state;
   drawBg(s);
@@ -380,7 +440,8 @@ function draw() {
       const R = [
         ['Cúpula do Instante (40)', 'V/Q: escudo e freia ao redor 4 s'], ['Oito Brasas (80)', 'B/F: invencível 5 s, mundo x2'],
         ['', 'depois 1% de vida até 3 orbes ou 20 s'], ['Passo-Relâmpago (45)', 'G/R: desvia sozinha por 4 s'],
-        ['Vigília de Ferro (30)', 'H/T: revela por 6 s'], ['', 'e atravessa 1 obstáculo']
+        ['Vigília de Ferro (30)', 'H/T: revela por 6 s'], ['', 'e atravessa 1 obstáculo'],
+        ['Som', 'M ou botão no canto']
       ];
       ctx.font = '14px sans-serif';
       const rows = Math.max(L.length, R.length);
@@ -402,4 +463,5 @@ function draw() {
       ctx.fillText(s.paused ? 'Toque ou Espaço para continuar' : 'Toque ou Espaço para correr de novo', W / 2, H / 2 + 14);
     }
   }
+  drawMuteButton();
 }

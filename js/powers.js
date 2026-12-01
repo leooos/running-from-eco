@@ -99,6 +99,7 @@ function usePower(id) {
   if (!p || !p.canUse(s)) return false;
   s.eco -= p.custo;
   p.activate(s);
+  if (typeof audio !== 'undefined') audio.playSfx(id);
   return true;
 }
 
