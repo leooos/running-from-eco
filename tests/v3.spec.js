@@ -3,22 +3,22 @@
 const { test, expect, logicalToClient, dispatchCanvasPointer } = require('./fixtures');
 
 test.describe('Suíte v3 — Poderes, engasgo, toque dos 6 botões e game over (24 casos)', () => {
-  // ===== GRUPO A: FÚRIA E DESTRAVE DA VIDA EM 1% (6 casos) =====
+  // ===== GRUPO A: OITO BRASAS E DESTRAVE DA VIDA EM 1% (6 casos) =====
 
-  test('01. Fúria exige 80 Eco, concede 5 s invencível, mundo 2× e quebra obstáculos sem dano', async ({ gamePage }) => {
+  test('01. Oito Brasas exige 80 Eco, concede 5 s invencível, mundo 2× e quebra obstáculos sem dano', async ({ gamePage }) => {
     const res = await gamePage.evaluate(() => {
       window.reset();
       window.state.next = 99999;
 
       // Eco insuficiente
       window.state.eco = 79;
-      const semEco = window.usePower('furia');
+      const semEco = window.usePower('oito_brasas');
 
       // Eco suficiente
       window.state.eco = 100;
-      const ativou = window.usePower('furia');
+      const ativou = window.usePower('oito_brasas');
       const ecoRestante = window.state.eco;
-      const furiaDur = window.state.effects.furia;
+      const oitoBrasasDur = window.state.effects.oito_brasas;
       const invDur = window.state.effects.invencivel;
       const mult = window.worldMult(window.state);
 
@@ -32,7 +32,7 @@ test.describe('Suíte v3 — Poderes, engasgo, toque dos 6 botões e game over (
         semEco,
         ativou,
         ecoRestante,
-        furiaDur,
+        oitoBrasasDur,
         invDur,
         mult,
         obsQuebrado: Boolean(obs.dead),
@@ -43,24 +43,24 @@ test.describe('Suíte v3 — Poderes, engasgo, toque dos 6 botões e game over (
     expect(res.semEco).toBe(false);
     expect(res.ativou).toBe(true);
     expect(res.ecoRestante).toBe(20);
-    expect(res.furiaDur).toBe(5);
+    expect(res.oitoBrasasDur).toBe(5);
     expect(res.invDur).toBe(5);
     expect(res.mult).toBe(2);
     expect(res.obsQuebrado).toBe(true);
     expect(res.hp).toBe(100);
   });
 
-  test('02. Ao terminar a Fúria (5 s), vida trava em 1% sem regeneração', async ({ gamePage }) => {
+  test('02. Ao terminar as Oito Brasas (5 s), vida trava em 1% sem regeneração', async ({ gamePage }) => {
     const res = await gamePage.evaluate(() => {
       window.reset();
       window.state.next = 99999;
       window.state.eco = 100;
-      window.usePower('furia');
+      window.usePower('oito_brasas');
 
       // Avança 5,1 s (612 passos de 1/120 s)
       for (let i = 0; i < 612; i++) window.update(STEP);
-      const aposFuria = {
-        furia: window.state.effects.furia,
+      const aposOitoBrasas = {
+        oito_brasas: window.state.effects.oito_brasas,
         lockedHP: window.state.lockedHP,
         hp: window.state.hp,
         mult: window.worldMult(window.state)
@@ -71,32 +71,32 @@ test.describe('Suíte v3 — Poderes, engasgo, toque dos 6 botões e game over (
       window.draw();
 
       return {
-        aposFuria,
+        aposOitoBrasas,
         hpAindaTravado: window.state.hp,
         lockedAindaAtivo: window.state.lockedHP
       };
     });
 
-    expect(res.aposFuria.furia).toBe(0);
-    expect(res.aposFuria.lockedHP).toBe(true);
-    expect(res.aposFuria.hp).toBe(1);
-    expect(res.aposFuria.mult).toBe(1);
+    expect(res.aposOitoBrasas.oito_brasas).toBe(0);
+    expect(res.aposOitoBrasas.lockedHP).toBe(true);
+    expect(res.aposOitoBrasas.hp).toBe(1);
+    expect(res.aposOitoBrasas.mult).toBe(1);
     expect(res.hpAindaTravado).toBe(1);
     expect(res.lockedAindaAtivo).toBe(true);
   });
 
-  test('03. Fúria não pode ser reativada enquanto a vida estiver travada em 1%', async ({ gamePage }) => {
+  test('03. Oito Brasas não pode ser reativada enquanto a vida estiver travada em 1%', async ({ gamePage }) => {
     const res = await gamePage.evaluate(() => {
       window.reset();
       window.state.next = 99999;
       window.state.eco = 100;
-      window.usePower('furia');
+      window.usePower('oito_brasas');
 
       for (let i = 0; i < 620; i++) window.update(STEP);
       window.state.eco = 100;
 
-      const podeUsar = window.POWERS.furia.canUse(window.state);
-      const tentouUsar = window.usePower('furia');
+      const podeUsar = window.POWERS.oito_brasas.canUse(window.state);
+      const tentouUsar = window.usePower('oito_brasas');
 
       return {
         lockedHP: window.state.lockedHP,
@@ -117,9 +117,9 @@ test.describe('Suíte v3 — Poderes, engasgo, toque dos 6 botões e game over (
       window.reset();
       window.state.next = 99999;
       window.state.eco = 100;
-      window.usePower('furia');
+      window.usePower('oito_brasas');
 
-      // Espera Fúria terminar e travar vida em 1%
+      // Espera Oito Brasas terminar e travar vida em 1%
       for (let i = 0; i < 620; i++) window.update(STEP);
 
       // Obstáculo direto na Rin
@@ -194,7 +194,7 @@ test.describe('Suíte v3 — Poderes, engasgo, toque dos 6 botões e game over (
         hp: window.state.hp
       };
 
-      // +1,5 s (20,5 s total) -> destrava para >= 35 e volta a permitir Fúria
+      // +1,5 s (20,5 s total) -> destrava para >= 35 e volta a permitir Oito Brasas
       for (let i = 0; i < 180; i++) window.update(STEP);
       window.state.eco = 100;
 
@@ -202,7 +202,7 @@ test.describe('Suíte v3 — Poderes, engasgo, toque dos 6 botões e game over (
         aos19s,
         lockedDepois: window.state.lockedHP,
         hpDepois: window.state.hp,
-        furiaLiberada: window.POWERS.furia.canUse(window.state)
+        oitoBrasasLiberada: window.POWERS.oito_brasas.canUse(window.state)
       };
     });
 
@@ -210,21 +210,21 @@ test.describe('Suíte v3 — Poderes, engasgo, toque dos 6 botões e game over (
     expect(res.aos19s.hp).toBe(1);
     expect(res.lockedDepois).toBe(false);
     expect(res.hpDepois).toBeGreaterThanOrEqual(35);
-    expect(res.furiaLiberada).toBe(true);
+    expect(res.oitoBrasasLiberada).toBe(true);
   });
 
-  // ===== GRUPO B: RAIO / DESVIO AUTOMÁTICO (5 casos) =====
+  // ===== GRUPO B: PASSO-RELÂMPAGO / DESVIO AUTOMÁTICO (5 casos) =====
 
-  test('07. Raio custa 45 Eco, dura 4 s e limpa autoDuck ao expirar', async ({ gamePage }) => {
+  test('07. Passo-Relâmpago custa 45 Eco, dura 4 s e limpa autoDuck ao expirar', async ({ gamePage }) => {
     const res = await gamePage.evaluate(() => {
       window.reset();
       window.state.next = 99999;
 
       window.state.eco = 44;
-      const semEco = window.usePower('raio');
+      const semEco = window.usePower('passo_relampago');
 
       window.state.eco = 50;
-      const ativou = window.usePower('raio');
+      const ativou = window.usePower('passo_relampago');
       const ecoRestante = window.state.eco;
       const duracao = window.state.effects.autoDesvio;
 
@@ -249,12 +249,12 @@ test.describe('Suíte v3 — Poderes, engasgo, toque dos 6 botões e game over (
     expect(res.autoDuck).toBe(false);
   });
 
-  test('08. Raio desvia automaticamente de obstáculo de chão saltando antes do impacto', async ({ gamePage }) => {
+  test('08. Passo-Relâmpago desvia automaticamente de obstáculo de chão saltando antes do impacto', async ({ gamePage }) => {
     const res = await gamePage.evaluate(() => {
       window.reset();
       window.state.next = 99999;
       window.state.eco = 60;
-      window.usePower('raio');
+      window.usePower('passo_relampago');
 
       const obs = { x: window.state.rin.x + 280, y: GROUND - 55, w: 34, h: 55 };
       window.state.obs = [obs];
@@ -283,12 +283,12 @@ test.describe('Suíte v3 — Poderes, engasgo, toque dos 6 botões e game over (
     expect(res.hp).toBe(100);
   });
 
-  test('09. Raio desvia automaticamente de obstáculo voador abaixando sozinha', async ({ gamePage }) => {
+  test('09. Passo-Relâmpago desvia automaticamente de obstáculo voador abaixando sozinha', async ({ gamePage }) => {
     const res = await gamePage.evaluate(() => {
       window.reset();
       window.state.next = 99999;
       window.state.eco = 60;
-      window.usePower('raio');
+      window.usePower('passo_relampago');
 
       const obs = { x: window.state.rin.x + 280, y: GROUND - 76, w: 44, h: 36, fly: true };
       window.state.obs = [obs];
@@ -315,13 +315,13 @@ test.describe('Suíte v3 — Poderes, engasgo, toque dos 6 botões e game over (
     expect(res.hp).toBe(100);
   });
 
-  test('10. Raio desvia de chão e voador em velocidade máxima (900 px/s) sem dano', async ({ gamePage }) => {
+  test('10. Passo-Relâmpago desvia de chão e voador em velocidade máxima (900 px/s) sem dano', async ({ gamePage }) => {
     const res = await gamePage.evaluate(() => {
       window.reset();
       window.state.next = 99999;
       window.state.speed = BAL.velMax;
       window.state.eco = 60;
-      window.usePower('raio');
+      window.usePower('passo_relampago');
 
       const chao = { x: window.state.rin.x + 420, y: GROUND - 58, w: 34, h: 58 };
       const voador = { x: window.state.rin.x + 1150, y: GROUND - 76, w: 44, h: 36, fly: true };
@@ -351,12 +351,12 @@ test.describe('Suíte v3 — Poderes, engasgo, toque dos 6 botões e game over (
     expect(res.hp).toBe(100);
   });
 
-  test('11. Raio: colisão forçada durante o efeito não causa dano', async ({ gamePage }) => {
+  test('11. Passo-Relâmpago: colisão forçada durante o efeito não causa dano', async ({ gamePage }) => {
     const res = await gamePage.evaluate(() => {
       window.reset();
       window.state.next = 99999;
       window.state.eco = 60;
-      window.usePower('raio');
+      window.usePower('passo_relampago');
 
       // Coloca obstáculo diretamente sobrepondo a Rin (sem tempo de desvio)
       const obs = { x: window.state.rin.x + 4, y: GROUND - 56, w: 40, h: 56 };
@@ -378,21 +378,21 @@ test.describe('Suíte v3 — Poderes, engasgo, toque dos 6 botões e game over (
     expect(res.touched).toBe(true);
   });
 
-  // ===== GRUPO C: VISÃO (3 casos) =====
+  // ===== GRUPO C: VIGÍLIA DE FERRO (3 casos) =====
 
-  test('12. Visão custa 30 Eco, dura 6 s, dá 1 carga de atravessar e desenha alertas fora da tela', async ({ gamePage }) => {
+  test('12. Vigília de Ferro custa 30 Eco, dura 6 s, dá 1 carga de atravessar e desenha alertas fora da tela', async ({ gamePage }) => {
     const res = await gamePage.evaluate(() => {
       window.reset();
       window.state.next = 99999;
 
       window.state.eco = 29;
-      const semEco = window.usePower('visao');
+      const semEco = window.usePower('vigilia_ferro');
 
       window.state.eco = 40;
-      const ativou = window.usePower('visao');
+      const ativou = window.usePower('vigilia_ferro');
       const ecoRestante = window.state.eco;
 
-      // Adiciona obstáculos visíveis e fora da tela (chão e voador) para exercitar drawVisao
+      // Adiciona obstáculos visíveis e fora da tela (chão e voador) para exercitar drawVigilia
       window.state.obs = [
         { x: 500, y: GROUND - 45, w: 30, h: 45 },
         { x: W + 200, y: GROUND - 50, w: 30, h: 50 },
@@ -416,12 +416,12 @@ test.describe('Suíte v3 — Poderes, engasgo, toque dos 6 botões e game over (
     expect(res.atravessaUm).toBe(1);
   });
 
-  test('13. Visão atravessa exatamente 1 obstáculo (marca ghost sem dano) e o 2º causa dano', async ({ gamePage }) => {
+  test('13. Vigília de Ferro atravessa exatamente 1 obstáculo (marca ghost sem dano) e o 2º causa dano', async ({ gamePage }) => {
     const res = await gamePage.evaluate(() => {
       window.reset();
       window.state.next = 99999;
       window.state.eco = 40;
-      window.usePower('visao');
+      window.usePower('vigilia_ferro');
 
       const obs1 = { x: window.state.rin.x + 40, y: GROUND - 50, w: 30, h: 50 };
       const obs2 = { x: window.state.rin.x + 180, y: GROUND - 50, w: 30, h: 50 };
@@ -456,12 +456,12 @@ test.describe('Suíte v3 — Poderes, engasgo, toque dos 6 botões e game over (
     expect(res.aposSegundo.inv).toBeGreaterThan(0);
   });
 
-  test('14. Visão: ao expirar os 6 s sem usar, atravessaUm volta a 0 e colisão seguinte dá dano', async ({ gamePage }) => {
+  test('14. Vigília de Ferro: ao expirar os 6 s sem usar, atravessaUm volta a 0 e colisão seguinte dá dano', async ({ gamePage }) => {
     const res = await gamePage.evaluate(() => {
       window.reset();
       window.state.next = 99999;
       window.state.eco = 40;
-      window.usePower('visao');
+      window.usePower('vigilia_ferro');
 
       // Avança 6,1 s sem obstáculos
       for (let i = 0; i < 732; i++) window.update(STEP);
@@ -487,19 +487,19 @@ test.describe('Suíte v3 — Poderes, engasgo, toque dos 6 botões e game over (
 
   // ===== GRUPO D: ENGASGO BLOQUEANDO TODOS OS PODERES (3 casos) =====
 
-  test('15. Engasgo de 4 s após Motor forte bloqueia todos os poderes de POWERS', async ({ gamePage }) => {
+  test('15. Engasgo de 4 s após Turbina forte bloqueia todos os poderes de POWERS', async ({ gamePage }) => {
     const res = await gamePage.evaluate(() => {
       window.reset();
       window.state.next = 99999;
       window.state.eco = 80;
-      window.usePower('motorForte');
+      window.usePower('turbina_forte');
 
-      // Avança 3,05 s para encerrar Motor forte e entrar em engasgo
+      // Avança 3,05 s para encerrar Turbina forte e entrar em engasgo
       for (let i = 0; i < 366; i++) window.update(STEP);
 
       // Condições ideais para qualquer poder (Eco cheio, sem cooldown, Rin no ar)
       window.state.eco = 100;
-      window.state.cd.motor = 0;
+      window.state.cd.turbina = 0;
       window.state.rin.onGround = false;
       window.state.rin.usedBurst = false;
 
@@ -524,16 +524,16 @@ test.describe('Suíte v3 — Poderes, engasgo, toque dos 6 botões e game over (
     expect(res.ecoIntacto).toBe(100);
   });
 
-  test('16. Durante o engasgo, motorPress é ignorado e fumaça visual é gerada sem erros', async ({ gamePage }) => {
+  test('16. Durante o engasgo, turbinaPress é ignorado e fumaça visual é gerada sem erros', async ({ gamePage }) => {
     const res = await gamePage.evaluate(() => {
       window.reset();
       window.state.next = 99999;
       window.state.eco = 80;
-      window.usePower('motorForte');
+      window.usePower('turbina_forte');
       for (let i = 0; i < 366; i++) window.update(STEP);
 
-      motorPress();
-      const holdDuranteEngasgo = window.state.motorHold;
+      turbinaPress();
+      const holdDuranteEngasgo = window.state.turbinaHold;
 
       let gerouFumaca = false;
       for (let i = 0; i < 120; i++) {
@@ -557,34 +557,34 @@ test.describe('Suíte v3 — Poderes, engasgo, toque dos 6 botões e game over (
       window.reset();
       window.state.next = 99999;
       window.state.eco = 80;
-      window.usePower('motorForte');
+      window.usePower('turbina_forte');
 
-      // 3 s de Motor forte + 4,1 s de engasgo = 7,1 s
+      // 3 s de Turbina forte + 4,1 s de engasgo = 7,1 s
       for (let i = 0; i < 852; i++) window.update(STEP);
 
       window.state.eco = 100;
       const engasgadoFim = window.state.effects.engasgado;
       const livreDepois = livre(window.state);
-      const usouVisao = window.usePower('visao');
-      const usouMotor = window.usePower('motor');
+      const usouVigilia = window.usePower('vigilia_ferro');
+      const usouTurbina = window.usePower('turbina');
 
       return {
         engasgadoFim,
         livreDepois,
-        usouVisao,
-        usouMotor
+        usouVigilia,
+        usouTurbina
       };
     });
 
     expect(res.engasgadoFim).toBe(0);
     expect(res.livreDepois).toBe(true);
-    expect(res.usouVisao).toBe(true);
-    expect(res.usouMotor).toBe(true);
+    expect(res.usouVigilia).toBe(true);
+    expect(res.usouTurbina).toBe(true);
   });
 
   // ===== GRUPO E: TOQUE DOS 6 BOTÕES E ZONAS DE TOQUE (6 casos) =====
 
-  test('18. Toque no botão Motor (toque rápido ativa dash; segurar ativa Motor forte)', async ({ gamePage }) => {
+  test('18. Toque no botão Turbina (toque rápido ativa dash; segurar ativa Turbina forte)', async ({ gamePage }) => {
     await gamePage.evaluate(() => {
       window.reset();
       window.state.obs = [];
@@ -592,18 +592,18 @@ test.describe('Suíte v3 — Poderes, engasgo, toque dos 6 botões e game over (
       window.state.eco = 100;
     });
 
-    // Toque rápido no botão Motor (W-52, H-52)
+    // Toque rápido no botão Turbina (W-52, H-52)
     await dispatchCanvasPointer(gamePage, 'pointerdown', 960 - 52, 400 - 52, 1);
     await dispatchCanvasPointer(gamePage, 'pointerup', 960 - 52, 400 - 52, 1);
 
     const dashAtivou = await gamePage.evaluate(() => ({
       dash: window.state.effects.dash,
-      cd: window.state.cd.motor
+      cd: window.state.cd.turbina
     }));
     expect(dashAtivou.dash).toBeGreaterThan(0);
     expect(dashAtivou.cd).toBeGreaterThan(0);
 
-    // Prepara estado limpo e segura botão Motor por >= 0,5 s para Motor forte
+    // Prepara estado limpo e segura botão Turbina por >= 0,5 s para Turbina forte
     await gamePage.evaluate(() => {
       window.reset();
       window.state.obs = [];
@@ -616,16 +616,16 @@ test.describe('Suíte v3 — Poderes, engasgo, toque dos 6 botões e game over (
       for (let i = 0; i < 66; i++) window.update(STEP);
       return {
         atravessa: window.state.effects.atravessa,
-        motorForteAtivo: window.state.motorForteAtivo
+        turbinaForteAtivo: window.state.turbinaForteAtivo
       };
     });
     await dispatchCanvasPointer(gamePage, 'pointerup', 960 - 52, 400 - 52, 2);
 
     expect(forteAtivou.atravessa).toBeGreaterThan(2);
-    expect(forteAtivou.motorForteAtivo).toBe(true);
+    expect(forteAtivou.turbinaForteAtivo).toBe(true);
   });
 
-  test('19. Toque no botão Explosão (no ar) aciona o poder e desconta 35 Eco', async ({ gamePage }) => {
+  test('19. Toque no botão Estrondo (no ar) aciona o poder e desconta 35 Eco', async ({ gamePage }) => {
     const pt = await logicalToClient(gamePage, 960 - 52, 400 - 142);
 
     await gamePage.evaluate(() => {
@@ -651,7 +651,7 @@ test.describe('Suíte v3 — Poderes, engasgo, toque dos 6 botões e game over (
     expect(res.eco).toBeLessThanOrEqual(46);
   });
 
-  test('20. Toque no botão Infinito ativa o escudo de 4 s', async ({ gamePage }) => {
+  test('20. Toque no botão Cúpula do Instante ativa o escudo de 4 s', async ({ gamePage }) => {
     await gamePage.evaluate(() => {
       window.reset();
       window.state.obs = [];
@@ -671,7 +671,7 @@ test.describe('Suíte v3 — Poderes, engasgo, toque dos 6 botões e game over (
     expect(res.eco).toBeLessThanOrEqual(41);
   });
 
-  test('21. Toque no botão Fúria ativa invencibilidade e multiplicador 2×', async ({ gamePage }) => {
+  test('21. Toque no botão Oito Brasas ativa invencibilidade e multiplicador 2×', async ({ gamePage }) => {
     await gamePage.evaluate(() => {
       window.reset();
       window.state.obs = [];
@@ -683,17 +683,17 @@ test.describe('Suíte v3 — Poderes, engasgo, toque dos 6 botões e game over (
     await gamePage.mouse.click(pt.x, pt.y);
 
     const res = await gamePage.evaluate(() => ({
-      furia: window.state.effects.furia,
+      oito_brasas: window.state.effects.oito_brasas,
       invencivel: window.state.effects.invencivel,
       mult: window.worldMult(window.state)
     }));
 
-    expect(res.furia).toBeGreaterThan(4);
+    expect(res.oito_brasas).toBeGreaterThan(4);
     expect(res.invencivel).toBeGreaterThan(4);
     expect(res.mult).toBe(2);
   });
 
-  test('22. Toque nos botões Raio e Visão ativa ambos os poderes com precisão', async ({ gamePage }) => {
+  test('22. Toque nos botões Passo-Relâmpago e Vigília de Ferro ativa ambos os poderes com precisão', async ({ gamePage }) => {
     await gamePage.evaluate(() => {
       window.reset();
       window.state.obs = [];
@@ -701,11 +701,11 @@ test.describe('Suíte v3 — Poderes, engasgo, toque dos 6 botões e game over (
       window.state.eco = 100;
     });
 
-    const ptRaio = await logicalToClient(gamePage, 960 - 232, 400 - 50);
-    await gamePage.mouse.click(ptRaio.x, ptRaio.y);
+    const ptPassoRelampago = await logicalToClient(gamePage, 960 - 232, 400 - 50);
+    await gamePage.mouse.click(ptPassoRelampago.x, ptPassoRelampago.y);
 
-    const ptVisao = await logicalToClient(gamePage, 960 - 322, 400 - 50);
-    await gamePage.mouse.click(ptVisao.x, ptVisao.y);
+    const ptVigiliaFerro = await logicalToClient(gamePage, 960 - 322, 400 - 50);
+    await gamePage.mouse.click(ptVigiliaFerro.x, ptVigiliaFerro.y);
 
     const res = await gamePage.evaluate(() => ({
       autoDesvio: window.state.effects.autoDesvio,
@@ -740,7 +740,7 @@ test.describe('Suíte v3 — Poderes, engasgo, toque dos 6 botões e game over (
     expect(abaixou.rinDuck).toBe(true);
     expect(abaixou.eco).toBeGreaterThanOrEqual(99);
 
-    // Multitouch: enquanto dedo 1 segura abaixar, dedo 2 ativa Visão
+    // Multitouch: enquanto dedo 1 segura abaixar, dedo 2 ativa Vigília de Ferro
     await dispatchCanvasPointer(gamePage, 'pointerdown', 960 - 322, 400 - 50, 2);
     await dispatchCanvasPointer(gamePage, 'pointerup', 960 - 322, 400 - 50, 2);
     const multitouch = await gamePage.evaluate(() => ({

@@ -8,19 +8,19 @@ function reset() {
   state = {
     mode: 'play', paused: false, t: 0, speed: BAL.velIni, score: 0, bg: 0, next: 0,
     eco: 40, hp: HP_MAX, overT: 0,
-    // vida travada em 1% (após a Fúria): sem regen, próximo golpe é fatal
+    // vida travada em 1% (após as Oito Brasas): sem regen, próximo golpe é fatal
     lockedHP: false, lockT: 0, lockOrbs: 0,
     // efeitos temporários: tempo restante em segundos (0 = inativo)
     effects: {
       invencivel: 0, atravessa: 0, escudo: 0, engasgado: 0, velocidadeExtra: 0, dash: 0,
-      furia: 0, autoDesvio: 0, revelar: 0, prancha_dagua: 0
+      oito_brasas: 0, autoDesvio: 0, revelar: 0, prancha_dagua: 0
     },
-    extraMult: 1,           // multiplicador do Motor forte (velocidadeExtra)
-    motorForteAtivo: false, // quando 'atravessa' terminar, engasga
-    atravessaUm: 0,         // cargas de "atravessar 1 obstáculo" (Visão)
-    autoDuck: false,        // abaixar automático do Raio
-    cd: { motor: 0 },
-    motorHold: null,
+    extraMult: 1,              // multiplicador da Turbina forte (velocidadeExtra)
+    turbinaForteAtivo: false,  // quando 'atravessa' terminar, engasga
+    atravessaUm: 0,            // cargas de "atravessar 1 obstáculo" (Vigília de Ferro)
+    autoDuck: false,           // abaixar automático do Passo-Relâmpago
+    cd: { turbina: 0 },
+    turbinaHold: null,
     rin: { x: 120, y: GROUND, vy: 0, w: 34, h: 56, duck: false, onGround: true, usedBurst: false, burst: false, inv: 0, dashOff: 0 },
     obs: [], orbs: [], fx: []
   };
@@ -48,7 +48,7 @@ function worldMult(s) {
   const e = s.effects;
   let m = 1;
   if (e.velocidadeExtra > 0) m = Math.max(m, s.extraMult);
-  if (e.furia > 0) m = Math.max(m, BAL.furiaMult);
+  if (e.oito_brasas > 0) m = Math.max(m, BAL.oito_brasasMult);
   if (e.dash > 0) m *= BAL.dashMult;
   return m;
 }
@@ -59,10 +59,10 @@ function spawn(s) {
     s.obs.push({ x: SPAWN_X, y: GROUND - 76, w: 44, h: 36, fly: true }); // voador: abaixe
   } else if (roll >= 0.28 && roll < 0.46) {
     const w = 56 + Math.random() * 28;
-    s.obs.push({ x: SPAWN_X, y: GROUND - 8, w, h: H - GROUND + 8, tipo: 'buraco' }); // buraco: pule ou Dash d'água
+    s.obs.push({ x: SPAWN_X, y: GROUND - 8, w, h: H - GROUND + 8, tipo: 'buraco' }); // buraco: pule ou Prancha d'Água
   } else if (roll >= 0.46 && roll < 0.64) {
     const w = 52 + Math.random() * 28;
-    s.obs.push({ x: SPAWN_X, y: GROUND - 22, w, h: 22, tipo: 'espinhos' }); // espinhos: pule ou Dash d'água
+    s.obs.push({ x: SPAWN_X, y: GROUND - 22, w, h: 22, tipo: 'espinhos' }); // espinhos: pule ou Prancha d'Água
   } else {
     const h = 36 + Math.random() * 34, w = 26 + Math.random() * 26;
     s.obs.push({ x: SPAWN_X, y: GROUND - h, w, h });
@@ -74,7 +74,7 @@ function spawn(s) {
 }
 
 function gameOver(s) {
-  s.mode = 'over'; s.overT = 0; s.hp = 0; s.motorHold = null;
+  s.mode = 'over'; s.overT = 0; s.hp = 0; s.turbinaHold = null;
   const sc = Math.floor(s.score);
   if (sc > best) { best = sc; localStorage.setItem('rin_best', best); }
 }
@@ -97,23 +97,23 @@ function destravar(s) {
 
 function tickEffects(s, dt) {
   const e = s.effects;
-  const tinhaAtravessa = e.atravessa > 0, tinhaFuria = e.furia > 0, tinhaVisao = e.revelar > 0;
+  const tinhaAtravessa = e.atravessa > 0, tinhaOitoBrasas = e.oito_brasas > 0, tinhaVigilia = e.revelar > 0;
   for (const k in e) if (e[k] > 0) e[k] = Math.max(0, e[k] - dt);
   if (e.velocidadeExtra <= 0) s.extraMult = 1;
-  if (tinhaAtravessa && e.atravessa <= 0 && s.motorForteAtivo) {
-    s.motorForteAtivo = false; e.engasgado = BAL.engasgo; s.motorHold = null;
+  if (tinhaAtravessa && e.atravessa <= 0 && s.turbinaForteAtivo) {
+    s.turbinaForteAtivo = false; e.engasgado = BAL.engasgo; s.turbinaHold = null;
     texto(s, s.rin.x, s.rin.y - 90, 'ENGASGOU!', '200,200,200');
   }
-  if (tinhaFuria && e.furia <= 0) {
+  if (tinhaOitoBrasas && e.oito_brasas <= 0) {
     s.hp = 1; s.lockedHP = true; s.lockT = 0; s.lockOrbs = 0;
     texto(s, s.rin.x, s.rin.y - 90, 'EXAUSTA! 1%', '255,90,90');
   }
-  if (tinhaVisao && e.revelar <= 0) s.atravessaUm = 0;
+  if (tinhaVigilia && e.revelar <= 0) s.atravessaUm = 0;
   if (e.autoDesvio <= 0) s.autoDuck = false;
-  if (s.cd.motor > 0) s.cd.motor = Math.max(0, s.cd.motor - dt);
+  if (s.cd.turbina > 0) s.cd.turbina = Math.max(0, s.cd.turbina - dt);
 }
 
-// Raio: escolhe o próximo obstáculo e antecipa pela velocidade do mundo
+// Passo-Relâmpago: escolhe o próximo obstáculo e antecipa pela velocidade do mundo
 function autoDesvio(s, ws) {
   const r = s.rin, rx = r.x + r.dashOff;
   let alvo = null;
@@ -125,8 +125,8 @@ function autoDesvio(s, ws) {
   if (!alvo) return;
   const tc = (alvo.x - (rx + r.w)) / ws; // segundos até encostar
   if (alvo.fly) {
-    if (tc < BAL.raioAbaixa) s.autoDuck = true;
-  } else if (r.onGround && tc < BAL.raioAntecipa && tc > -0.05) {
+    if (tc < BAL.passo_relampagoAbaixa) s.autoDuck = true;
+  } else if (r.onGround && tc < BAL.passo_relampagoAntecipa && tc > -0.05) {
     r.vy = JUMP_V; r.onGround = false;
     s.fx.push({ type: 'bolt', x: rx + r.w / 2, y: r.y - r.h / 2, t: 0, life: .25 });
   }
@@ -152,11 +152,11 @@ function update(dt) {
   const r = s.rin, e = s.effects;
   s.t += dt;
   tickEffects(s, dt);
-  const h = s.motorHold;
+  const h = s.turbinaHold;
   if (h && !h.fired) {
     h.t += dt;
-    if (h.t >= BAL.forteCarga && POWERS.motorForte.canUse(s)) {
-      usePower('motorForte'); h.fired = true;
+    if (h.t >= BAL.forteCarga && POWERS.turbina_forte.canUse(s)) {
+      usePower('turbina_forte'); h.fired = true;
     }
   }
   // velocidade base (dificuldade) x multiplicador temporário (só o mundo)
@@ -171,7 +171,7 @@ function update(dt) {
     s.hp = Math.min(HP_MAX, s.hp + BAL.regenVida * dt);
   }
   // Rin
-  const alvoOff = e.dash > 0 ? 60 : (e.atravessa > 0 || e.furia > 0 ? 30 : 0);
+  const alvoOff = e.dash > 0 ? 60 : (e.atravessa > 0 || e.oito_brasas > 0 ? 30 : 0);
   r.dashOff += (alvoOff - r.dashOff) * Math.min(1, dt * (alvoOff > r.dashOff ? 18 : 5));
   if (e.autoDesvio > 0) autoDesvio(s, ws);
   const abaixar = input.duck || s.autoDuck;

@@ -1,6 +1,6 @@
 # Rin, a Mensageira
 
-Jogo endless runner side-scrolling em Canvas 2D puro. Rin é uma mensageira que corre entre cidades muradas para entregar sua carta antes que a Maré Sombria engula tudo pelo caminho. Colete orbes, supere obstáculos e faça quase-acertos para acumular **Eco** — a energia espiritual usada para ativar poderes durante a corrida (Explosão, Motor, Motor forte, Dash d'água, Infinito, Fúria, Raio e Visão).
+Jogo endless runner side-scrolling em Canvas 2D puro. Rin é uma mensageira que corre entre cidades muradas para entregar sua carta antes que a Maré Sombria engula tudo pelo caminho. Colete orbes, supere obstáculos e faça quase-acertos para acumular **Eco** — a energia espiritual usada para ativar poderes durante a corrida (Estrondo, Turbina, Turbina forte, Prancha d'Água, Cúpula do Instante, Oito Brasas, Passo-Relâmpago e Vigília de Ferro).
 
 ## Estrutura dos arquivos do jogo
 
@@ -51,10 +51,10 @@ npm test
 
 Atalhos por grupo de teste:
 
-- `npm run test:smoke` — carregamento via HTTP, globais em `window`, física de pulo/abaixar, Explosão, Motor, Motor forte, Infinito, pausa (`P`/`Esc`/`visibilitychange`), atalhos de teclado, dano/invulnerabilidade e persistência do recorde (`rin_best`) após recarregar.
-- `npm run test:v3` — 24 casos da v3: Fúria e destrave da vida em 1% (por 3 orbes e por 20 s), Raio (chão, voador, velocidade máxima e colisão forçada sem dano), Visão (1 atravessar e expiração), engasgo bloqueando todos os poderes, toque nos 6 botões em L, zonas de toque/multitouch e partida sem input até o game over.
-- `npm run test:dash-agua` — 9 casos do Dash d'água (`prancha_dagua`): custo/duração, passagem sem dano sobre buracos e espinhos, dano sem o poder, bloqueio pelo engasgo do Motor forte, teclado (`D`/`N`), toque no 7º botão em L preservando a zona de abaixar e geração via `spawn`.
-- `npm run test:soak` — teste de estabilidade (soak) do Raio em velocidade máxima por 75 s simulados.
+- `npm run test:smoke` — carregamento via HTTP, globais em `window`, física de pulo/abaixar, Estrondo, Turbina, Turbina forte, Cúpula do Instante, pausa (`P`/`Esc`/`visibilitychange`), atalhos de teclado, dano/invulnerabilidade e persistência do recorde (`rin_best`) após recarregar.
+- `npm run test:v3` — 24 casos da v3: Oito Brasas e destrave da vida em 1% (por 3 orbes e por 20 s), Passo-Relâmpago (chão, voador, velocidade máxima e colisão forçada sem dano), Vigília de Ferro (1 atravessar e expiração), engasgo bloqueando todos os poderes, toque nos 6 botões em L, zonas de toque/multitouch e partida sem input até o game over.
+- `npm run test:dash-agua` — 9 casos da Prancha d'Água (`prancha_dagua`): custo/duração, passagem sem dano sobre buracos e espinhos, dano sem o poder, bloqueio pelo engasgo da Turbina forte, teclado (`D`/`N`), toque no 7º botão em L preservando a zona de abaixar e geração via `spawn`.
+- `npm run test:soak` — teste de estabilidade (soak) do Passo-Relâmpago em velocidade máxima por 75 s simulados.
 
 ## Instalação como PWA (Redmi Pad 2 / Android)
 

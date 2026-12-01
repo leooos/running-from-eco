@@ -9,7 +9,7 @@ function pressJump() {
   if (s.mode === 'start' || (s.mode === 'over' && s.overT > 0.4)) { reset(); return; }
   if (s.mode !== 'play') return;
   const r = s.rin;
-  if (r.onGround) { r.vy = JUMP_V; r.onGround = false; } else usePower('explosao');
+  if (r.onGround) { r.vy = JUMP_V; r.onGround = false; } else usePower('estrondo');
 }
 
 function releaseJump() {
@@ -17,47 +17,47 @@ function releaseJump() {
   if (state.mode === 'play' && !r.burst && r.vy < -300) r.vy = -300;
 }
 
-function motorPress() {
+function turbinaPress() {
   const s = state;
-  if (!livre(s) || s.motorHold) return;
-  s.motorHold = { t: 0, fired: false };
+  if (!livre(s) || s.turbinaHold) return;
+  s.turbinaHold = { t: 0, fired: false };
 }
 
-function motorRelease() {
-  const s = state, h = s.motorHold;
-  s.motorHold = null;
+function turbinaRelease() {
+  const s = state, h = s.turbinaHold;
+  s.turbinaHold = null;
   if (!h || h.fired || !livre(s)) return;
-  if (h.t >= BAL.forteCarga && usePower('motorForte')) return;
-  usePower('motor');
+  if (h.t >= BAL.forteCarga && usePower('turbina_forte')) return;
+  usePower('turbina');
 }
 
 function setPause(v) {
   state.paused = v;
-  if (v) { state.motorHold = null; input.duck = false; }
+  if (v) { state.turbinaHold = null; input.duck = false; }
 }
 
 const KEYS_JUMP = ['Space', 'ArrowUp', 'KeyW'];
 const KEYS_DUCK = ['ArrowDown', 'KeyS'];
-const KEYS_MOTOR = ['KeyC', 'KeyZ'];
+const KEYS_TURBINA = ['KeyC', 'KeyZ'];
 const KEY_POWER = {
-  KeyX: 'explosao', KeyE: 'explosao', ShiftLeft: 'explosao', ShiftRight: 'explosao',
-  KeyV: 'infinito', KeyQ: 'infinito',
-  KeyB: 'furia', KeyF: 'furia',
-  KeyG: 'raio', KeyR: 'raio',
-  KeyH: 'visao', KeyT: 'visao',
+  KeyX: 'estrondo', KeyE: 'estrondo', ShiftLeft: 'estrondo', ShiftRight: 'estrondo',
+  KeyV: 'cupula_instante', KeyQ: 'cupula_instante',
+  KeyB: 'oito_brasas', KeyF: 'oito_brasas',
+  KeyG: 'passo_relampago', KeyR: 'passo_relampago',
+  KeyH: 'vigilia_ferro', KeyT: 'vigilia_ferro',
   KeyD: 'prancha_dagua', KeyN: 'prancha_dagua'
 };
 
 // botões de toque (coordenadas lógicas 960x400): coluna à direita + linha embaixo
 const BR = 42;
 const BTNS = [
-  { id: 'motor',         nome: 'MOTOR',       custo: '15/60', x: W - 52,  y: H - 52,  cor: '#d4a017' },
-  { id: 'explosao',      nome: 'EXPLOSÃO',    custo: '35',    x: W - 52,  y: H - 142, cor: '#e8742a' },
-  { id: 'infinito',      nome: 'INFINITO',    custo: '40',    x: W - 52,  y: H - 232, cor: '#3fb6d9' },
-  { id: 'furia',         nome: 'FÚRIA',       custo: '80',    x: W - 142, y: H - 50,  cor: '#d23a3a' },
-  { id: 'raio',          nome: 'RAIO',        custo: '45',    x: W - 232, y: H - 50,  cor: '#3a6fe0' },
-  { id: 'visao',         nome: 'VISÃO',       custo: '30',    x: W - 322, y: H - 50,  cor: '#8a4fd0' },
-  { id: 'prancha_dagua', nome: "DASH D'ÁGUA", custo: String(BAL.prancha_daguaCusto), x: W - 412, y: H - 50, cor: '#148fa0' }
+  { id: 'turbina',         nome: 'TURBINA',            custo: '15/60', x: W - 52,  y: H - 52,  cor: '#d4a017' },
+  { id: 'estrondo',        nome: 'ESTRONDO',           custo: '35',    x: W - 52,  y: H - 142, cor: '#e8742a' },
+  { id: 'cupula_instante', nome: 'CÚPULA DO INSTANTE', custo: '40',    x: W - 52,  y: H - 232, cor: '#3fb6d9' },
+  { id: 'oito_brasas',     nome: 'OITO BRASAS',        custo: '80',    x: W - 142, y: H - 50,  cor: '#d23a3a' },
+  { id: 'passo_relampago', nome: 'PASSO-RELÂMPAGO',    custo: '45',    x: W - 232, y: H - 50,  cor: '#3a6fe0' },
+  { id: 'vigilia_ferro',   nome: 'VIGÍLIA DE FERRO',   custo: '30',    x: W - 322, y: H - 50,  cor: '#8a4fd0' },
+  { id: 'prancha_dagua',   nome: "PRANCHA D'ÁGUA",     custo: String(BAL.prancha_daguaCusto), x: W - 412, y: H - 50, cor: '#148fa0' }
 ];
 
 function btnAt(p) {
@@ -80,7 +80,7 @@ function ptrUp(e) {
   const a = ptrs.get(e.pointerId);
   ptrs.delete(e.pointerId);
   if (a === 'jump') releaseJump();
-  if (a === 'motor') motorRelease();
+  if (a === 'turbina') turbinaRelease();
   if (a === 'duck' && ![...ptrs.values()].includes('duck')) input.duck = false;
 }
 
@@ -88,7 +88,7 @@ function initInput() {
   addEventListener('keydown', e => {
     if (KEYS_JUMP.includes(e.code)) { e.preventDefault(); if (!e.repeat) pressJump(); }
     else if (KEYS_DUCK.includes(e.code)) { e.preventDefault(); input.duck = true; }
-    else if (KEYS_MOTOR.includes(e.code)) { if (!e.repeat) motorPress(); }
+    else if (KEYS_TURBINA.includes(e.code)) { if (!e.repeat) turbinaPress(); }
     else if (KEY_POWER[e.code]) { if (!e.repeat) usePower(KEY_POWER[e.code]); }
     else if (['KeyP', 'Escape'].includes(e.code) && state.mode === 'play') setPause(!state.paused);
   });
@@ -96,7 +96,7 @@ function initInput() {
   addEventListener('keyup', e => {
     if (KEYS_JUMP.includes(e.code)) releaseJump();
     if (KEYS_DUCK.includes(e.code)) input.duck = false;
-    if (KEYS_MOTOR.includes(e.code)) motorRelease();
+    if (KEYS_TURBINA.includes(e.code)) turbinaRelease();
   });
 
   cv.addEventListener('pointerdown', e => {
@@ -106,7 +106,7 @@ function initInput() {
     let a = 'none';
     const btn = (s.mode === 'play' && !s.paused) ? btnAt(p) : null;
     if (btn) {
-      if (btn.id === 'motor') { a = 'motor'; motorPress(); }
+      if (btn.id === 'turbina') { a = 'turbina'; turbinaPress(); }
       else { a = 'power'; usePower(btn.id); }
     } else if (p.x < W / 2 || s.mode !== 'play' || s.paused) {
       a = 'jump'; pressJump();
