@@ -69,6 +69,59 @@ Para instalar como aplicativo no Redmi Pad 2 (ou em outro dispositivo Android):
 
 O jogo abre em tela cheia no modo paisagem e funciona offline após o primeiro carregamento.
 
+## Empacotamento Android (APK via Capacitor)
+
+O empacotamento nativo para Android fica isolado na pasta `android-app/` usando **Capacitor 7**. O jogo continua em JavaScript puro na raiz do repositório, sem bundler — o script de build apenas copia os arquivos web (`index.html`, `js/`, `manifest.webmanifest`, `icon.svg` e pastas de assets/dados quando presentes) para dentro do pacote Android.
+
+> **Por que Capacitor em vez de TWA?** Uma Trusted Web Activity (TWA) exige o arquivo `/.well-known/assetlinks.json` publicado no domínio raiz (`https://leooos.github.io/`), que este repositório de projeto não controla. Com o Capacitor, o jogo inteiro vai embutido no APK, roda **100% offline desde a primeira abertura**, abre travado em **paisagem** (`sensorLandscape`), em **tela cheia imersiva** (escondendo barras de sistema e aproveitando o recorte da tela) e com a tela mantida acesa durante a corrida.
+
+### Pré-requisitos de build
+
+- **Node.js 20+** (testado com Node 22)
+- **JDK 21** (`JAVA_HOME` apontando para o JDK 21)
+- **Android SDK** com `platform-tools`, `platforms;android-35` e `build-tools;35.0.0` (pode ser instalado via Android Studio ou Android SDK Command-line Tools), com `ANDROID_HOME` (ou `ANDROID_SDK_ROOT`) configurado
+
+### Como gerar o APK de debug (sideload no Redmi Pad 2)
+
+```bash
+cd android-app
+npm ci
+npm run build:debug
+```
+
+O comando acima executa automaticamente:
+
+1. `npm run copy:web` — copia os arquivos do jogo da raiz do repositório para `android-app/www/`.
+2. `npx cap sync android` — sincroniza os arquivos web para o projeto nativo Android.
+3. Gradle (`gradlew assembleDebug` / `gradlew.bat assembleDebug`) — compila e assina o APK de debug.
+
+O APK gerado fica em:
+
+```text
+android-app/android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+Outros comandos úteis dentro de `android-app/`:
+
+- `npm run sync` — atualiza apenas os arquivos web dentro do projeto Android sem recompilar o APK.
+- `npm run open` — sincroniza e abre o projeto nativo no Android Studio.
+- `npm run build:release` — gera o APK de release (`android-app/android/app/build/outputs/apk/release/`).
+- `npm run build:aab` — gera o Android App Bundle (`.aab`) para distribuição futura.
+
+> **Assinatura de release (opcional, nunca commitar):** para assinar builds de release localmente, crie o arquivo `android-app/android/key.properties` (ignorado pelo Git) com `storeFile`, `storePassword`, `keyAlias` e `keyPassword`. Nunca commite arquivos `.keystore`, `.jks`, `.apk`, `.aab` nem `key.properties`.
+
+### Como instalar o APK no Redmi Pad 2
+
+- **Via cabo USB (ADB):** ative *Opções do desenvolvedor* e *Depuração USB* no tablet, conecte ao computador e execute:
+
+```bash
+adb install -r android-app/android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+- **Sem ADB (transferência direta):** copie o arquivo `app-debug.apk` para o Redmi Pad 2 (USB, Drive ou envio local), abra no gerenciador de arquivos do tablet, autorize *"Instalar apps desconhecidos"* para o app usado e confirme a instalação.
+
+O app aparece no tablet como **"Rin – A Mensageira"** com o ícone do jogo e abre direto em paisagem e tela cheia.
+
 ## Aviso importante sobre o cache do PWA (`sw.js`)
 
 O service worker (`sw.js`) usa estratégia **cache-first**: ele responde direto do cache local e só busca na rede quando o recurso não está cacheado.

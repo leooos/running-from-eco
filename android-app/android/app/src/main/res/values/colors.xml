@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#2b1d3a</color>
+    <color name="colorPrimaryDark">#111111</color>
+    <color name="colorAccent">#e8742a</color>
+    <color name="rin_background">#111111</color>
+    <color name="rin_theme">#2b1d3a</color>
+</resources>
